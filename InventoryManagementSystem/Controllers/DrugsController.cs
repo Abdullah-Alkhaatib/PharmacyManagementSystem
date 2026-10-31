@@ -17,7 +17,7 @@ namespace InventoryManagementSystem.Controllers
             _dbContext = dbContext;
             _logger = logger;
         }
-
+        //
         [HttpGet]
         public async Task<ActionResult<IEnumerable<DrugResponseDto>>> GetDrugs()
         {
