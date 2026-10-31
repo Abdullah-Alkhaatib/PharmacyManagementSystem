@@ -7,7 +7,7 @@ namespace InventoryManagementSystem.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
-    public class DrugsController : ControllerBase
+    public class DrugsController : ControllerBase 
     {
         private readonly InventoryDbContext _dbContext;
         private readonly ILogger<DrugsController> _logger;
