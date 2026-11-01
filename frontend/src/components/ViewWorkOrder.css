@@ -1,0 +1,60 @@
+.view-work-order-modal {
+    background-color: white;
+    width: 750px;
+    max-width: 95%;
+    max-height: 90vh;
+    overflow-y: auto;
+    padding: 25px;
+    border-radius: 12px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+}
+
+.order-items-title {
+    font-size: 16px;
+    color: #1e293b;
+    margin-top: 30px;
+    margin-bottom: 15px;
+}
+
+.order-items-table {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.order-items-table table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.order-items-table th,
+.order-items-table td {
+    padding: 12px;
+    text-align: left;
+    border-bottom: 1px solid #e2e8f0;
+    font-size: 13px;
+}
+
+.order-items-table th {
+    background-color: #f8fafc;
+    color: #64748b;
+    font-weight: 600;
+}
+
+.view-work-order-footer {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 25px;
+}
+
+.view-work-order-footer button {
+    padding: 10px 20px;
+    background-color: #2563eb;
+    color: white;
+    border: none;
+    border-radius: 7px;
+    cursor: pointer;
+}
+
+.view-work-order-footer button:hover {
+    background-color: #1d4ed8;
+}

@@ -1,0 +1,223 @@
+
+.edit-order-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.55);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+    z-index: 1000;
+}
+
+.edit-order-modal {
+    background: white;
+    width: 800px;
+    max-width: 100%;
+    max-height: 90vh;
+    overflow-y: auto;
+    border-radius: 12px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+}
+
+.edit-order-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 22px 25px;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.edit-order-title {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.edit-order-title h2 {
+    font-size: 19px;
+    color: #1e293b;
+    margin: 0 0 5px;
+}
+
+.edit-order-title span {
+    font-size: 13px;
+    color: #64748b;
+}
+
+.edit-order-icon {
+    width: 45px;
+    height: 45px;
+    background: #eff6ff;
+    color: #2563eb;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.edit-order-body {
+    padding: 25px;
+}
+
+.edit-order-body h3 {
+    font-size: 16px;
+    color: #1e293b;
+    margin: 0 0 18px;
+}
+
+.edit-order-form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    flex: 1;
+    margin-bottom: 18px;
+}
+
+.edit-order-form-group label {
+    font-size: 13px;
+    font-weight: 600;
+    color: #475569;
+}
+
+.edit-order-form-group input,
+.edit-order-form-group select {
+    width: 100%;
+    padding: 11px 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 7px;
+    outline: none;
+    font-size: 14px;
+    color: #1e293b;
+    background: white;
+}
+
+.edit-order-form-group input:focus,
+.edit-order-form-group select:focus {
+    border-color: #2563eb;
+}
+
+.edit-order-form-group small {
+    color: #64748b;
+    font-size: 12px;
+}
+
+.edit-order-divider {
+    height: 1px;
+    background: #e2e8f0;
+    margin: 20px 0;
+}
+
+.edit-order-items-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 18px;
+}
+
+.edit-order-items-header h3 {
+    margin: 0;
+}
+
+.edit-add-item-btn {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 9px 13px;
+    border: none;
+    border-radius: 7px;
+    background: #eff6ff;
+    color: #2563eb;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.edit-order-item-row {
+    display: flex;
+    align-items: flex-end;
+    gap: 15px;
+    margin-bottom: 12px;
+}
+
+.edit-order-item-row .edit-order-form-group {
+    margin-bottom: 0;
+}
+
+.edit-remove-item-btn {
+    height: 40px;
+    width: 40px;
+    flex-shrink: 0;
+    border: none;
+    border-radius: 7px;
+    background: #fee2e2;
+    color: #dc2626;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.edit-remove-item-btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+.edit-order-total {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.edit-order-total span {
+    color: #64748b;
+    font-size: 15px;
+}
+
+.edit-order-total h2 {
+    color: #2563eb;
+    font-size: 23px;
+}
+
+.edit-order-footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 25px;
+}
+
+.edit-order-footer button {
+    padding: 11px 18px;
+    border: none;
+    border-radius: 7px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.edit-cancel-btn {
+    background: #f1f5f9;
+    color: #475569;
+}
+
+.edit-save-btn {
+    background: #2563eb;
+    color: white;
+}
+
+.edit-save-btn:hover {
+    background: #1d4ed8;
+}
+
+.edit-save-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+@media (max-width: 600px) {
+    .edit-order-item-row {
+        flex-wrap: wrap;
+    }
+
+    .edit-order-item-row .edit-order-form-group {
+        min-width: 100%;
+    }
+}

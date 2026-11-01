@@ -1,0 +1,93 @@
+.view-drug-overlay {
+    position: fixed;
+    inset: 0;
+    background-color: rgba(15, 23, 42, 0.5);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+}
+
+.view-drug-modal {
+    background-color: white;
+    width: 500px;
+    max-width: 90%;
+    padding: 25px;
+    border-radius: 12px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+}
+
+.view-drug-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 25px;
+}
+
+.view-drug-title {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.view-drug-icon {
+    width: 45px;
+    height: 45px;
+    background-color: #dbeafe;
+    color: #2563eb;
+    border-radius: 10px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.view-drug-title h2 {
+    font-size: 19px;
+    margin-bottom: 4px;
+}
+
+.view-drug-title span {
+    color: #64748b;
+    font-size: 12px;
+}
+
+.view-drug-details {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+}
+
+.detail-item {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+.detail-item span {
+    color: #64748b;
+    font-size: 12px;
+}
+
+.detail-item strong {
+    color: #1e293b;
+    font-size: 14px;
+}
+
+.description-item {
+    grid-column: 1 / -1;
+}
+
+.view-drug-footer {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 25px;
+}
+
+.close-details-btn {
+    padding: 10px 20px;
+    background-color: #2563eb;
+    color: white;
+    border: none;
+    border-radius: 7px;
+    cursor: pointer;
+}

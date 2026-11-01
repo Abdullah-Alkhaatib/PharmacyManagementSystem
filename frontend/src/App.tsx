@@ -6,6 +6,8 @@ import Dashboard from "./pages/Dashboard";
 import Drugs from "./pages/Drugs";
 import WorkOrders from "./pages/WorkOrders";
 import CreateWorkOrder from "./pages/CreateWorkOrder";
+import { ToastContainer } from "react-toastify";
+import "react-toastify/dist/ReactToastify.css";
 
 import "./App.css";
 
@@ -17,6 +19,12 @@ function App() {
 
         <div className="main-content">
           <Navbar />
+
+          <ToastContainer
+            position="top-right"
+            autoClose={3000}
+            theme="colored"
+          />
 
           <main className="page-content">
             <Routes>

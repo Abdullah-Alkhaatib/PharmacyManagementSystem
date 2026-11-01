@@ -1,8 +1,40 @@
-
-import { Plus, Search, Pill } from "lucide-react";
 import "./Drugs.css";
+import { useEffect, useState } from "react";
+import { Plus, Search, Pill } from "lucide-react";
+import { getDrugs, Drug, deleteDrug } from "../services/drugService";
+import AddDrug from "../components/AddDrug";
+import ViewDrug from "../components/ViewDrug";
+import EditDrug from "../components/EditDrug";
+import DeleteDrug from "../components/DeleteDrug";
 
 function Drugs() {
+    const [drugs, setDrugs] = useState<Drug[]>([]);
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState("");
+    const [searchTerm, setSearchTerm] = useState("");
+    const [showAddDrug, setShowAddDrug] = useState(false);
+    const [selectedDrug, setSelectedDrug] = useState<Drug | null>(null);
+    const [editingDrug, setEditingDrug] = useState<Drug | null>(null);
+
+    useEffect(() => {
+        const fetchDrugs = async () => {
+            try {
+                const data = await getDrugs();
+                setDrugs(data);
+            } catch (error) {
+                setError("Failed to load drugs.");
+                console.error(error);
+            } finally {
+                setLoading(false);
+            }
+        };
+
+        fetchDrugs();
+    }, []);
+
+    const filteredDrugs = drugs.filter((drug) =>
+        drug.name.toLocaleLowerCase().includes(searchTerm.toLocaleLowerCase()));
+
     return (
         <div className="drugs-page">
             <div className="page-header">
@@ -11,7 +43,7 @@ function Drugs() {
                     <p>Manage your pharmacy inventory and medications.</p>
                 </div>
 
-                <button className="add-drug-btn">
+                <button className="add-drug-btn" onClick={() => setShowAddDrug(true)}>
                     <Plus size={18} />
                     Add New Drug
                 </button>
@@ -20,7 +52,11 @@ function Drugs() {
             <div className="drugs-toolbar">
                 <div className="drugs-search">
                     <Search size={18} />
-                    <input type="text" placeholder="Search drugs..." />
+                    <input type="text"
+                        placeholder="Search drugs..."
+                        value={searchTerm}
+                        onChange={(e) => setSearchTerm(e.target.value)}
+                    />
                 </div>
             </div>
 
@@ -38,50 +74,94 @@ function Drugs() {
                     </thead>
 
                     <tbody>
-                        <tr>
-                            <td>1</td>
-                            <td>
-                                <div className="drug-name">
-                                    <div className="drug-icon"><Pill size={18} /></div>
-                                    Panadol
-                                </div>
-                            </td>
-                            <td>GSK</td>
-                            <td>150</td>
-                            <td>$5.00</td>
-                            <td><button className="action-btn">View</button></td>
-                        </tr>
+                        {loading ? (
+                            <tr>
+                                <td colSpan={6}>Loading drugs...</td>
+                            </tr>
+                        ) : error ? (
+                            <tr>
+                                <td colSpan={6}>{error}</td>
+                            </tr>
+                        ) : drugs.length === 0 ? (
+                            <tr>
+                                <td colSpan={6}>No drugs found.</td>
+                            </tr>
+                        ) : (
+                            filteredDrugs.map((drug) => (
+                                <tr key={drug.drugId}>
+                                    <td>{drug.drugId}</td>
+                                    <td>
+                                        <div className="drug-name">
+                                            <div className="drug-icon">
+                                                <Pill size={18} />
+                                            </div>
+                                            {drug.name}
+                                        </div>
+                                    </td>
+                                    <td>{drug.manufacturer}</td>
+                                    <td>{drug.quantity}</td>
+                                    <td>${drug.price.toFixed(2)}</td>
+                                    <td>
+                                        <button
+                                            className="action-btn"
+                                            onClick={() => setSelectedDrug(drug)}
+                                        >
+                                            View
+                                        </button>
 
-                        <tr>
-                            <td>2</td>
-                            <td>
-                                <div className="drug-name">
-                                    <div className="drug-icon"><Pill size={18} /></div>
-                                    Brufen
-                                </div>
-                            </td>
-                            <td>Abbott</td>
-                            <td>80</td>
-                            <td>$7.50</td>
-                            <td><button className="action-btn">View</button></td>
-                        </tr>
+                                        <button
+                                            className="action-btn"
+                                            onClick={() => setEditingDrug(drug)}
+                                        >
+                                            Edit
+                                        </button>
 
-                        <tr>
-                            <td>3</td>
-                            <td>
-                                <div className="drug-name">
-                                    <div className="drug-icon"><Pill size={18} /></div>
-                                    Augmentin
-                                </div>
-                            </td>
-                            <td>GSK</td>
-                            <td>8</td>
-                            <td>$12.00</td>
-                            <td><button className="action-btn">View</button></td>
-                        </tr>
+                                        <DeleteDrug
+                                            drugId={drug.drugId}
+                                            drugName={drug.name}
+                                            onDrugDeleted={(deletedId) => {
+                                                setDrugs((prevDrugs) =>
+                                                    prevDrugs.filter((item) => item.drugId !== deletedId)
+                                                );
+                                            }}
+                                        />
+                                    </td>
+                                </tr>
+                            ))
+                        )}
                     </tbody>
                 </table>
             </div>
+
+            {showAddDrug && (
+                <AddDrug
+                    onClose={() => setShowAddDrug(false)}
+                    onDrugAdded={(newDrug) => setDrugs((prevDrugs) => [...prevDrugs, newDrug])}
+                />
+            )}
+
+            {selectedDrug && (
+                <ViewDrug
+                    drug={selectedDrug}
+                    onClose={() => setSelectedDrug(null)}
+                />
+            )}
+
+            {editingDrug && (
+                <EditDrug
+                    drug={editingDrug}
+                    onClose={() => setEditingDrug(null)}
+                    onDrugUpdated={(updatedDrug) => {
+                        setDrugs((prevDrugs) =>
+                            prevDrugs.map((drug) =>
+                                drug.drugId === updatedDrug.drugId
+                                    ? updatedDrug
+                                    : drug
+                            )
+                        );
+                    }}
+                />
+            )}
         </div>
     );
 }

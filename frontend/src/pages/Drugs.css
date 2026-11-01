@@ -67,3 +67,14 @@
     border-radius: 6px;
     cursor: pointer;
 }
+
+
+.delete-btn {
+    color: #dc2626;
+    background-color: #fee2e2;
+    border: 1px solid #fecaca;
+}
+
+.delete-btn:hover {
+    background-color: #fecaca;
+}

@@ -1,0 +1,142 @@
+.create-order-page {
+    max-width: 1100px;
+}
+
+.back-btn {
+    color: #2563eb;
+    background-color: #eff6ff;
+    text-decoration: none;
+    /* padding: 10px 15px; */
+    border-radius: 8px;
+    font-size: 13px;
+}
+
+.order-form-card {
+    background-color: white;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 28px;
+}
+
+.order-form-card h2 {
+    font-size: 17px;
+    color: #1e293b;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    flex: 1;
+}
+
+.form-group label {
+    font-size: 13px;
+    font-weight: 600;
+    color: #475569;
+}
+
+.form-group input,
+.form-group select {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 7px;
+    outline: none;
+    background-color: white;
+    color: #334155;
+}
+
+.form-group input:focus,
+.form-group select:focus {
+    border-color: #2563eb;
+}
+
+.order-form-card>.form-group {
+    margin-top: 20px;
+    max-width: 500px;
+}
+
+.form-divider {
+    height: 1px;
+    background-color: #e2e8f0;
+    margin: 28px 0;
+}
+
+.order-items-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 22px;
+}
+
+.add-item-btn {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    background-color: #eff6ff;
+    color: #2563eb;
+    border: none;
+    padding: 10px 14px;
+    border-radius: 7px;
+    cursor: pointer;
+}
+
+.order-item-row {
+    display: flex;
+    align-items: flex-end;
+    gap: 18px;
+    margin-bottom: 18px;
+}
+
+.remove-item-btn {
+    width: 42px;
+    height: 42px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: #fef2f2;
+    color: #dc2626;
+    border: none;
+    border-radius: 7px;
+    cursor: pointer;
+}
+
+.remove-item-btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+.order-total {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 25px;
+}
+
+.order-total span {
+    color: #64748b;
+    font-size: 15px;
+}
+
+.order-total h2 {
+    color: #2563eb;
+    font-size: 24px;
+}
+
+.submit-order-btn {
+    width: 100%;
+    padding: 14px;
+    background-color: #2563eb;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.submit-order-btn:hover,
+.add-item-btn:hover {
+    opacity: 0.9;
+}

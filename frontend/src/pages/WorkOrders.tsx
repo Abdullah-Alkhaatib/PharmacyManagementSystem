@@ -1,5 +1,176 @@
+
+import { Plus, Search, ClipboardList, Pencil, Trash2 } from "lucide-react";
+import { Link } from "react-router-dom";
+import "./WorkOrders.css";
+import { useEffect, useState } from "react";
+import { getWorkOrders, WorkOrder } from "../services/workOrderService";
+import ViewWorkOrder from "../components/ViewWorkOrder";
+import EditWorkOrder from "../components/EditWorkOrder";
+import { deleteWorkOrder } from "../services/workOrderService";
+import { toast } from "react-toastify";
+
 function WorkOrders() {
-    return <h1>Work Orders</h1>;
+
+    const [workOrders, setWorkOrders] = useState<WorkOrder[]>([]);
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState("");
+    const [selectedWorkOrder, setSelectedWorkOrder] = useState<WorkOrder | null>(null);
+    const [editingWorkOrder, setEditingWorkOrder] = useState<WorkOrder | null>(null);
+
+    useEffect(() => {
+        const fetchWorkOrders = async () => {
+            try {
+                const data = await getWorkOrders();
+                setWorkOrders(data);
+            } catch (error) {
+                console.error(error);
+                setError("Failed to load work orders.");
+            } finally {
+                setLoading(false);
+            }
+        };
+
+        fetchWorkOrders();
+    }, []);
+
+    const handleDelete = async (id: number) => {
+        const confirmed = window.confirm(
+            "Are you sure you want to delete this work order?"
+        );
+
+        if (!confirmed) return;
+
+        try {
+            await deleteWorkOrder(id);
+
+            setWorkOrders((currentOrders) =>
+                currentOrders.filter(
+                    (order) => order.workOrderId !== id
+                )
+            );
+
+            toast.success("Work order deleted successfully!");
+        } catch (error) {
+            console.error("Failed to delete work order:", error);
+            toast.error("Failed to delete work order.");
+        }
+    };
+
+    return (
+        <div className="work-orders-page">
+            <div className="page-header">
+                <div>
+                    <h1>Work Orders</h1>
+                    <p>Manage and track patient medication orders.</p>
+                </div>
+
+                <Link to="/work-orders/create" className="create-order-btn">
+                    <Plus size={18} />
+                    Create Work Order
+                </Link>
+            </div>
+
+            <div className="orders-toolbar">
+                <div className="orders-search">
+                    <Search size={18} />
+                    <input type="text" placeholder="Search work orders..." />
+                </div>
+            </div>
+
+            <div className="orders-table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Order ID</th>
+                            <th>Patient ID</th>
+                            <th>Patient Name</th>
+                            <th>Created At</th>
+                            <th>Total Price</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {loading ? (
+                            <tr>
+                                <td colSpan={6}>Loading work orders...</td>
+                            </tr>
+                        ) : error ? (
+                            <tr>
+                                <td colSpan={6}>{error}</td>
+                            </tr>
+                        ) : workOrders.length === 0 ? (
+                            <tr>
+                                <td colSpan={6}>No work orders found.</td>
+                            </tr>
+                        ) : (
+                            workOrders.map((order) => (
+                                <tr key={order.workOrderId}>
+                                    <td>{order.workOrderId}</td>
+                                    <td>{order.patientId}</td>
+                                    <td>{order.patientName}</td>
+                                    <td>
+                                        {new Date(order.createdAt).toLocaleDateString()}
+                                    </td>
+                                    <td>${order.totalPrice.toFixed(2)}</td>
+                                    <td>
+                                        <div className="order-actions">
+                                            <button
+                                                className="order-view-btn"
+                                                onClick={() => setSelectedWorkOrder(order)}
+                                            >
+                                                View
+                                            </button>
+
+                                            <button
+                                                className="order-edit-btn"
+                                                onClick={() => setEditingWorkOrder(order)}
+                                            >
+                                                <Pencil size={14} />
+                                                Edit
+                                            </button>
+
+                                            <button
+                                                className="order-delete-btn"
+                                                onClick={() => handleDelete(order.workOrderId)}
+                                            >
+                                                <Trash2 size={14} />
+                                                Delete
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            ))
+                        )}
+                    </tbody>
+                </table>
+            </div>
+
+            {selectedWorkOrder && (
+                <ViewWorkOrder
+                    workOrder={selectedWorkOrder}
+                    onClose={() => setSelectedWorkOrder(null)}
+                />
+            )}
+
+            {editingWorkOrder && (
+                <EditWorkOrder
+                    workOrder={editingWorkOrder}
+                    onClose={() => setEditingWorkOrder(null)}
+                    onWorkOrderUpdated={(updatedWorkOrder) => {
+                        setWorkOrders((currentOrders) =>
+                            currentOrders.map((order) =>
+                                order.workOrderId === updatedWorkOrder.workOrderId
+                                    ? updatedWorkOrder
+                                    : order
+                            )
+                        );
+                    }}
+                />
+            )}
+
+        </div>
+    );
 }
 
 export default WorkOrders;

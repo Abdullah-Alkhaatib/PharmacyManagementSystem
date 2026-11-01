@@ -1,6 +1,7 @@
 
 import { NavLink } from "react-router-dom";
 import { LayoutDashboard, Pill, ClipboardList, PlusCircle } from "lucide-react";
+import "./Sidebar.css";
 
 function Sidebar() {
     return (
@@ -29,7 +30,11 @@ function Sidebar() {
                     <span>Drugs</span>
                 </NavLink>
 
-                <NavLink to="/work-orders" className="sidebar-link">
+                <NavLink
+                    to="/work-orders"
+                    end
+                    className="sidebar-link"
+                >
                     <ClipboardList size={20} />
                     <span>Work Orders</span>
                 </NavLink>

@@ -81,6 +81,13 @@ namespace WorkOrderManagementSystem.Controllers
         {
             var client = _httpClientFactory.CreateClient("InventoryApi");
 
+            if (createWorkOrderDto.Items
+                .GroupBy(i => i.DrugId)
+                .Any(g => g.Count() > 1))
+            {
+                return BadRequest("Duplicate drugs are not allowed in the same work order.");
+            }
+
             var workOrder = new WorkOrder
             {
                 PatientId = createWorkOrderDto.PatientId,
@@ -242,6 +249,13 @@ namespace WorkOrderManagementSystem.Controllers
             if(workOrder == null)
             {
                 return NotFound("Work order not found");
+            }
+
+            if (updateWorkOrderDto.Items
+                .GroupBy(i => i.DrugId)
+                .Any(g => g.Count() > 1))
+            {
+                return BadRequest("Duplicate drugs are not allowed in the same work order.");
             }
 
             var client = _httpClientFactory.CreateClient("InventoryApi");
@@ -516,6 +530,16 @@ namespace WorkOrderManagementSystem.Controllers
                 var response = await client.PatchAsJsonAsync(
                     $"api/Drugs/{item.DrugId}/increase-stock",
                     new { Quantity = item.Quantity });
+
+                if (response.StatusCode == System.Net.HttpStatusCode.NotFound)
+                {
+                    _logger.LogWarning(
+                        "Cannot restore stock for Drug ID {DrugId} because the drug no longer exists in inventory.",
+                        item.DrugId);
+
+                    continue;
+                }
+
                 if (!response.IsSuccessStatusCode)
                 {
                     foreach (var restoredItem in restoredItems)
