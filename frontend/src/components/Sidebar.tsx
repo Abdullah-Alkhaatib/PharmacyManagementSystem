@@ -1,7 +1,6 @@
-
+import "./Sidebar.css";
 import { NavLink } from "react-router-dom";
 import { LayoutDashboard, Pill, ClipboardList, PlusCircle } from "lucide-react";
-import "./Sidebar.css";
 
 function Sidebar() {
     return (

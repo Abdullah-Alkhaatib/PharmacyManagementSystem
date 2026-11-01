@@ -1,6 +1,5 @@
-
-import { Bell, Search } from "lucide-react";
 import "./Navbar.css";
+import { Bell, Search } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { getWorkOrders, WorkOrder } from "../services/workOrderService";

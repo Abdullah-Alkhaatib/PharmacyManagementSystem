@@ -1,12 +1,5 @@
-
 import "./Dashboard.css";
-import {
-    Pill,
-    ClipboardList,
-    AlertTriangle,
-    DollarSign,
-} from "lucide-react";
-
+import { Pill, ClipboardList, AlertTriangle, DollarSign } from "lucide-react";
 import { useEffect, useState } from "react";
 import { getDrugs, Drug } from "../services/drugService";
 import { getWorkOrders, WorkOrder } from "../services/workOrderService";

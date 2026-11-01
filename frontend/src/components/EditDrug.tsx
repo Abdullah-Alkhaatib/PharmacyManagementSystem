@@ -26,7 +26,7 @@ function EditDrug({ drug, onClose, onDrugUpdated }: EditDrugProps) {
             setLoading(true);
             setError("");
 
-            const updatedDrug = await updateDrug(drug.drugId, {
+            await updateDrug(drug.drugId, {
                 name: name.trim(),
                 description: description.trim(),
                 manufacturer: manufacturer.trim(),

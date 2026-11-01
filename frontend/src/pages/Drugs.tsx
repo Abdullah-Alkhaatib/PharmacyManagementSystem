@@ -1,7 +1,7 @@
 import "./Drugs.css";
 import { useEffect, useState } from "react";
 import { Plus, Search, Pill } from "lucide-react";
-import { getDrugs, Drug, deleteDrug } from "../services/drugService";
+import { getDrugs, Drug } from "../services/drugService";
 import AddDrug from "../components/AddDrug";
 import ViewDrug from "../components/ViewDrug";
 import EditDrug from "../components/EditDrug";

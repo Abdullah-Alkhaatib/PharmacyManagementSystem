@@ -1,7 +1,6 @@
-
-import { Plus, Search, ClipboardList, Pencil, Trash2 } from "lucide-react";
-import { Link } from "react-router-dom";
 import "./WorkOrders.css";
+import { Plus, Search, Pencil, Trash2 } from "lucide-react";
+import { Link } from "react-router-dom";
 import { useEffect, useState } from "react";
 import { getWorkOrders, WorkOrder } from "../services/workOrderService";
 import ViewWorkOrder from "../components/ViewWorkOrder";

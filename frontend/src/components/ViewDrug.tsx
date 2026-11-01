@@ -1,4 +1,3 @@
-
 import "./ViewDrug.css";
 import { X, Pill } from "lucide-react";
 import type { Drug } from "../services/drugService";
