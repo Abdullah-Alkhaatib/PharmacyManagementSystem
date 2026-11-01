@@ -101,7 +101,7 @@ function Drugs() {
                                     <td>{drug.manufacturer}</td>
                                     <td>{drug.quantity}</td>
                                     <td>${drug.price.toFixed(2)}</td>
-                                    <td>
+                                    <td className="drug-actions">
                                         <button
                                             className="action-btn"
                                             onClick={() => setSelectedDrug(drug)}

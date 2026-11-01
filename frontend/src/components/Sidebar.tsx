@@ -1,11 +1,15 @@
 import "./Sidebar.css";
-import { NavLink } from "react-router-dom";
+import { NavLink, useNavigate } from "react-router-dom";
 import { LayoutDashboard, Pill, ClipboardList, PlusCircle } from "lucide-react";
+import navigate from "react-router-dom";
 
 function Sidebar() {
+    
+    const navigate = useNavigate();
+
     return (
         <aside className="sidebar">
-            <div className="sidebar-logo">
+            <div onClick={() => navigate("/")} className="sidebar-logo">
                 <div className="logo-icon">
                     <Pill size={25} />
                 </div>

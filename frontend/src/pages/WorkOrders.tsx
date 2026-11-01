@@ -1,6 +1,7 @@
 import "./WorkOrders.css";
 import { Plus, Search, Pencil, Trash2 } from "lucide-react";
 import { Link } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { useEffect, useState } from "react";
 import { getWorkOrders, WorkOrder } from "../services/workOrderService";
 import ViewWorkOrder from "../components/ViewWorkOrder";
@@ -15,6 +16,9 @@ function WorkOrders() {
     const [error, setError] = useState("");
     const [selectedWorkOrder, setSelectedWorkOrder] = useState<WorkOrder | null>(null);
     const [editingWorkOrder, setEditingWorkOrder] = useState<WorkOrder | null>(null);
+    const [searchTerm, setSearchTerm] = useState("");
+
+    const navigate = useNavigate();
 
     useEffect(() => {
         const fetchWorkOrders = async () => {
@@ -31,6 +35,12 @@ function WorkOrders() {
 
         fetchWorkOrders();
     }, []);
+
+    const filteredWorkOrders = workOrders.filter((order) =>
+        order.workOrderId.toString().includes(searchTerm) ||
+        order.patientId.toString().includes(searchTerm) ||
+        order.patientName.toLowerCase().includes(searchTerm.toLowerCase())
+    );
 
     const handleDelete = async (id: number) => {
         const confirmed = window.confirm(
@@ -63,16 +73,24 @@ function WorkOrders() {
                     <p>Manage and track patient medication orders.</p>
                 </div>
 
-                <Link to="/work-orders/create" className="create-order-btn">
+                <button
+                    className="add-drug-btn"
+                    onClick={() => navigate("/work-orders/create")}
+                >
                     <Plus size={18} />
                     Create Work Order
-                </Link>
+                </button>
             </div>
 
             <div className="orders-toolbar">
                 <div className="orders-search">
                     <Search size={18} />
-                    <input type="text" placeholder="Search work orders..." />
+                    <input
+                        type="text"
+                        placeholder="Search work orders..."
+                        value={searchTerm}
+                        onChange={(e) => setSearchTerm(e.target.value)}
+                    />
                 </div>
             </div>
 
@@ -102,8 +120,12 @@ function WorkOrders() {
                             <tr>
                                 <td colSpan={6}>No work orders found.</td>
                             </tr>
+                        ) : filteredWorkOrders.length === 0 ? (
+                            <tr>
+                                <td colSpan={6}>No matching work orders found.</td>
+                            </tr>
                         ) : (
-                            workOrders.map((order) => (
+                            filteredWorkOrders.map((order) => (
                                 <tr key={order.workOrderId}>
                                     <td>{order.workOrderId}</td>
                                     <td>{order.patientId}</td>

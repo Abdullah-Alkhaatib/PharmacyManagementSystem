@@ -1,4 +1,5 @@
 .add-drug-btn {
+    margin-top: 10px;
     display: flex;
     align-items: center;
     gap: 8px;
@@ -77,4 +78,11 @@
 
 .delete-btn:hover {
     background-color: #fecaca;
+}
+
+
+.drug-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
 }

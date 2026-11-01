@@ -235,10 +235,11 @@ function CreateWorkOrder() {
                                                 value={drug.drugId}
                                                 disabled={drug.quantity === 0}
                                             >
-                                                {drug.name} 
+                                                {drug.name} {" - "}
                                                 {/* - $ */}
-                                                {/* {drug.price.toFixed(2)} (
-                                                {drug.quantity} available) */}
+                                                {/* {drug.price.toFixed(2)}  */}
+                                                
+                                                ({drug.quantity} available)
                                             </option>
                                         ))
                                     )}
@@ -263,7 +264,7 @@ function CreateWorkOrder() {
 
                                 {selectedDrug && (
                                     <small>
-                                        Available: {selectedDrug.quantity}
+                                        {/* Available: {selectedDrug.quantity} */}
                                     </small>
                                 )}
                             </div>

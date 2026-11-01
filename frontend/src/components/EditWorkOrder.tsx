@@ -188,7 +188,7 @@ function EditWorkOrder({
                         </div>
 
                         <div>
-                            <h2>Edit Work Order #{workOrder.workOrderId}</h2>
+                            <h2>Edit Work Order {workOrder.workOrderId}</h2>
                             <span>Update patient and medication details</span>
                         </div>
                     </div>
@@ -282,12 +282,11 @@ function EditWorkOrder({
                                                         getOriginalQuantity(drug.drugId) === 0
                                                     }
                                                 >
-                                                    {drug.name} 
+                                                    {drug.name} {" - "}
                                                     {/* - $ */}
-                                                    {/* {drug.price.toFixed(2)} ( */}
-                                                    {/* {drug.quantity + */}
-                                                        {/* getOriginalQuantity(drug.drugId)} */}
-                                                    {/* available) */}
+                                                    {/* {drug.price.toFixed(2)}  */}
+
+                                                    ({drug.quantity} available)
                                                 </option>
                                             ))
                                         )}
@@ -317,7 +316,7 @@ function EditWorkOrder({
 
                                     {selectedDrug && (
                                         <small>
-                                            Available: {availableQuantity}
+                                            {/* Available: {availableQuantity} */}
                                         </small>
                                     )}
                                 </div>
