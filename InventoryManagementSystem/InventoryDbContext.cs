@@ -15,7 +15,7 @@ namespace InventoryManagementSystem
 
             modelBuilder.Entity<Drug>()
                 .Property(d => d.Price)
-                .HasPrecision(18, 2); // يعني أن العمود Price سيكون له دقة 18 و 2 أرقام عشرية
+                .HasPrecision(18, 2);
         }
 
         public DbSet<Drug> Drugs { get; set; }
