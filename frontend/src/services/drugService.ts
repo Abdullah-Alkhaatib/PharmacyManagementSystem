@@ -1,4 +1,4 @@
-import api from "./api";
+import api from "./drugApi";
 
 export interface Drug {
     drugId: number;
@@ -7,6 +7,31 @@ export interface Drug {
     manufacturer: string;
     quantity: number;
     price: number;
+}
+
+// interface csv import
+export interface CsvImportResult {
+    message: string;
+    totalRows: number;
+    importedCount: number;
+    failedCount: number;
+    errors: {
+        row: number;
+        messages: string[];
+    }[];
+}
+
+// import csv upsert
+export interface CsvUpsertResult {
+    message: string;
+    totalRows: number;
+    insertedCount: number;
+    updatedCount: number;
+    failedCount: number;
+    errors: {
+        row: number;
+        messages: string[];
+    }[];
 }
 
 // Get all drugs
@@ -38,3 +63,23 @@ export const updateDrug = async (
 export const deleteDrug = async (id: number): Promise<void> => {
     await api.delete(`/Drugs/${id}`);
 };
+
+// Import drugs from CSV
+export const importDrugsCsv = async (file: File): Promise<CsvImportResult> => {
+    const formData = new FormData();
+    formData.append("file", file);
+
+    const response = await api.post<CsvImportResult>("/Drugs/import-csv", formData);
+
+    return response.data;
+}
+
+// Upsert drugs from CSV
+export const upsertDrugsCsv = async (file: File): Promise<CsvUpsertResult> => {
+    const formData = new FormData();
+    formData.append("file", file);
+
+    const response = await api.post<CsvUpsertResult>("/Drugs/upsert-csv", formData);
+
+    return response.data;
+}

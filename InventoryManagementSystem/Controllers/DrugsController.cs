@@ -524,20 +524,16 @@ namespace InventoryManagementSystem.Controllers
                 {
                     var headers = csv.Headers;
 
-                    var requiredHeaders = new[]
-                    {
-                        "DrugId",
-                        "Name",
-                        "Description",
-                        "Manufacturer",
-                        "Quantity",
-                        "Price"
-                    };
-
-                    if(headers == null)
+                    if (headers == null)
                     {
                         return BadRequest("CSV headers are missing.");
                     }
+
+                    var requiredHeaders = new[]
+                    {
+                        "DrugId",
+                        "Price"
+                    };
 
                     var missingHeaders = requiredHeaders
                         .Where(required => !headers.Any(header =>
@@ -547,7 +543,7 @@ namespace InventoryManagementSystem.Controllers
                                 StringComparison.OrdinalIgnoreCase)))
                         .ToList();
 
-                    if(missingHeaders.Count > 0)
+                    if (missingHeaders.Count > 0)
                     {
                         return BadRequest(new
                         {
@@ -556,7 +552,49 @@ namespace InventoryManagementSystem.Controllers
                         });
                     }
 
-                    csvDrugs = csv.GetRecords<DrugUpsertCsvDto>().ToList();
+                    bool priceOnlyFile = headers.All(header =>
+                        header.Trim().Equals("DrugId", StringComparison.OrdinalIgnoreCase) ||
+                        header.Trim().Equals("Price", StringComparison.OrdinalIgnoreCase));
+
+                    if (priceOnlyFile)
+                    {
+                        var priceRows = csv.GetRecords<DrugPriceUpdateCsvDto>().ToList();
+
+                        csvDrugs = priceRows.Select(row => new DrugUpsertCsvDto
+                        {
+                            DrugId = row.DrugId,
+                            Price = row.Price
+                        }).ToList();
+                    }
+                    else
+                    {
+                        var insertRequiredHeaders = new[]
+                        {
+                            "Name",
+                            "Description",
+                            "Manufacturer",
+                            "Quantity"
+                        };
+
+                        var missingInsertHeaders = insertRequiredHeaders
+                            .Where(required => !headers.Any(header =>
+                                string.Equals(
+                                    header.Trim(),
+                                    required,
+                                    StringComparison.OrdinalIgnoreCase)))
+                            .ToList();
+
+                        if (missingInsertHeaders.Count > 0)
+                        {
+                            return BadRequest(new
+                            {
+                                message = "The CSV file is missing required columns for inserting new drugs.",
+                                missingColumns = missingInsertHeaders
+                            });
+                        }
+
+                        csvDrugs = csv.GetRecords<DrugUpsertCsvDto>().ToList();
+                    }
                 }
 
                 if (csvDrugs.Count == 0)

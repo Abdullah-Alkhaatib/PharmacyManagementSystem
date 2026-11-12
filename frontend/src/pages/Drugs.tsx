@@ -6,6 +6,7 @@ import AddDrug from "../components/AddDrug";
 import ViewDrug from "../components/ViewDrug";
 import EditDrug from "../components/EditDrug";
 import DeleteDrug from "../components/DeleteDrug";
+import CsvUpload, { CsvResult } from "../components/CsvUpload";
 
 function Drugs() {
     const [drugs, setDrugs] = useState<Drug[]>([]);
@@ -15,6 +16,8 @@ function Drugs() {
     const [showAddDrug, setShowAddDrug] = useState(false);
     const [selectedDrug, setSelectedDrug] = useState<Drug | null>(null);
     const [editingDrug, setEditingDrug] = useState<Drug | null>(null);
+
+    const [csvResult, setCsvResult] = useState<CsvResult | null>(null);
 
     useEffect(() => {
         const fetchDrugs = async () => {
@@ -32,6 +35,12 @@ function Drugs() {
         fetchDrugs();
     }, []);
 
+    const refreshDrugs = async () => {
+        const updatedDrugs = await getDrugs();
+        setDrugs(updatedDrugs);
+    };
+
+
     const filteredDrugs = drugs.filter((drug) =>
         drug.name.toLocaleLowerCase().includes(searchTerm.toLocaleLowerCase()));
 
@@ -43,10 +52,22 @@ function Drugs() {
                     <p>Manage your pharmacy inventory and medications.</p>
                 </div>
 
-                <button className="add-drug-btn" onClick={() => setShowAddDrug(true)}>
-                    <Plus size={18} />
-                    Add New Drug
-                </button>
+                <div className="page-header-actions">
+
+                    <button
+                        className="add-drug-btn"
+                        onClick={() => setShowAddDrug(true)}
+                    >
+                        <Plus size={18} />
+                        Add Drug
+                    </button>
+
+                    <CsvUpload
+                        onUploadSuccess={refreshDrugs}
+                        onResult={setCsvResult}
+                    />
+
+                </div>
             </div>
 
             <div className="drugs-toolbar">
@@ -59,6 +80,36 @@ function Drugs() {
                     />
                 </div>
             </div>
+
+            {csvResult && (
+                <div className="csv-result">
+                    <h3>{csvResult.operation} CSV Result</h3>
+
+                    <p>Total Rows: {csvResult.totalRows}</p>
+
+                    <p>Successfully Processed: {csvResult.successCount}</p>
+
+                    <p>Failed Rows: {csvResult.failedCount}</p>
+
+                    {csvResult.errors.length > 0 && (
+                        <div className="csv-errors">
+                            <h4>Errors:</h4>
+
+                            {csvResult.errors.map((error, index) => (
+                                <div key={index} className="csv-error-item">
+                                    <strong>Row {error.row}:</strong>
+
+                                    <ul>
+                                        {error.messages.map((message, i) => (
+                                            <li key={i}>{message}</li>
+                                        ))}
+                                    </ul>
+                                </div>
+                            ))}
+                        </div>
+                    )}
+                </div>
+            )}
 
             <div className="drugs-table-container">
                 <table>
