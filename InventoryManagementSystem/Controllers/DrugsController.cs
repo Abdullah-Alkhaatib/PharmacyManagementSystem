@@ -307,7 +307,6 @@ namespace InventoryManagementSystem.Controllers
                     var requiredHeaders = new[]
                     {
                         "Name",
-                        "Description",
                         "Manufacturer",
                         "Quantity",
                         "Price"
@@ -444,9 +443,9 @@ namespace InventoryManagementSystem.Controllers
 
                     validDrugs.Add(new Drug
                     {
-                        Name = csvDrug.Name,
-                        Description = csvDrug.Description,
-                        Manufacturer = csvDrug.Manufacturer,
+                        Name = csvDrug.Name.Trim(),
+                        Description = string.IsNullOrWhiteSpace(csvDrug.Description) ? null : csvDrug.Description.Trim(),
+                        Manufacturer = csvDrug.Manufacturer.Trim(),
                         Quantity = quantity,
                         Price = price
                     });
@@ -495,6 +494,7 @@ namespace InventoryManagementSystem.Controllers
             }
         }
 
+
         [HttpPost("upsert-csv")]
         public async Task<IActionResult> UpsertCsv(IFormFile file)
         {
@@ -506,7 +506,8 @@ namespace InventoryManagementSystem.Controllers
                 }
 
                 const long maxFileSize = 5 * 1024 * 1024; // 5 MB
-                if(file.Length > maxFileSize)
+
+                if (file.Length > maxFileSize)
                 {
                     return BadRequest("File size cannot exceed 5 MB.");
                 }
@@ -518,24 +519,82 @@ namespace InventoryManagementSystem.Controllers
 
                 List<DrugUpsertCsvDto> csvDrugs;
 
-                using (var stream = file.OpenReadStream())
-                using (var reader = new StreamReader(stream))
-                using (var csv = CsvReader.Create(reader))
+                using var stream = file.OpenReadStream();
+                using var reader = new StreamReader(stream);
+                using var csv = CsvReader.Create(reader);
+
+                var headers = csv.Headers;
+
+                if (headers == null)
                 {
-                    var headers = csv.Headers;
+                    return BadRequest("CSV headers are missing.");
+                }
 
-                    if (headers == null)
-                    {
-                        return BadRequest("CSV headers are missing.");
-                    }
+                var duplicateHeaders = headers
+                    .GroupBy(
+                    header => header.Trim(),
+                    StringComparer.OrdinalIgnoreCase
+                    )
+                    .Where(group => group.Count() > 1)
+                    .Select(group => group.Key)
+                    .ToList();
 
-                    var requiredHeaders = new[]
+                if (duplicateHeaders.Count > 0)
+                {
+                    return BadRequest(new
                     {
-                        "DrugId",
-                        "Price"
+                        message = "The CSV file contains duplicate columns.",
+                        duplicateColumns = duplicateHeaders
+                    });
+                }
+
+                var requiredHeaders = new[]
+                {
+                    "DrugId",
+                    "Price"
+                };
+
+                var missingHeaders = requiredHeaders
+                    .Where(required => !headers.Any(header =>
+                        string.Equals(
+                            header.Trim(),
+                            required,
+                            StringComparison.OrdinalIgnoreCase)))
+                    .ToList();
+
+                if (missingHeaders.Count > 0)
+                {
+                    return BadRequest(new
+                    {
+                        message = "The CSV file is missing required columns.",
+                        missingColumns = missingHeaders
+                    });
+                }
+
+                bool priceOnlyFile = headers.All(header =>
+                    header.Trim().Equals("DrugId", StringComparison.OrdinalIgnoreCase) ||
+                    header.Trim().Equals("Price", StringComparison.OrdinalIgnoreCase));
+
+                if (priceOnlyFile)
+                {
+                    var priceRows = csv.GetRecords<DrugPriceUpdateCsvDto>().ToList();
+
+                    csvDrugs = priceRows.Select(row => new DrugUpsertCsvDto
+                    {
+                        DrugId = row.DrugId,
+                        Price = row.Price
+                    }).ToList();
+                }
+                else
+                {
+                    var insertRequiredHeaders = new[]
+                    {
+                        "Name",
+                        "Manufacturer",
+                        "Quantity"
                     };
 
-                    var missingHeaders = requiredHeaders
+                    var missingInsertHeaders = insertRequiredHeaders
                         .Where(required => !headers.Any(header =>
                             string.Equals(
                                 header.Trim(),
@@ -543,58 +602,16 @@ namespace InventoryManagementSystem.Controllers
                                 StringComparison.OrdinalIgnoreCase)))
                         .ToList();
 
-                    if (missingHeaders.Count > 0)
+                    if (missingInsertHeaders.Count > 0)
                     {
                         return BadRequest(new
                         {
-                            message = "The CSV file is missing required columns.",
-                            missingColumns = missingHeaders
+                            message = "The CSV file is missing required columns for inserting new drugs.",
+                            missingColumns = missingInsertHeaders
                         });
                     }
 
-                    bool priceOnlyFile = headers.All(header =>
-                        header.Trim().Equals("DrugId", StringComparison.OrdinalIgnoreCase) ||
-                        header.Trim().Equals("Price", StringComparison.OrdinalIgnoreCase));
-
-                    if (priceOnlyFile)
-                    {
-                        var priceRows = csv.GetRecords<DrugPriceUpdateCsvDto>().ToList();
-
-                        csvDrugs = priceRows.Select(row => new DrugUpsertCsvDto
-                        {
-                            DrugId = row.DrugId,
-                            Price = row.Price
-                        }).ToList();
-                    }
-                    else
-                    {
-                        var insertRequiredHeaders = new[]
-                        {
-                            "Name",
-                            "Description",
-                            "Manufacturer",
-                            "Quantity"
-                        };
-
-                        var missingInsertHeaders = insertRequiredHeaders
-                            .Where(required => !headers.Any(header =>
-                                string.Equals(
-                                    header.Trim(),
-                                    required,
-                                    StringComparison.OrdinalIgnoreCase)))
-                            .ToList();
-
-                        if (missingInsertHeaders.Count > 0)
-                        {
-                            return BadRequest(new
-                            {
-                                message = "The CSV file is missing required columns for inserting new drugs.",
-                                missingColumns = missingInsertHeaders
-                            });
-                        }
-
-                        csvDrugs = csv.GetRecords<DrugUpsertCsvDto>().ToList();
-                    }
+                    csvDrugs = csv.GetRecords<DrugUpsertCsvDto>().ToList();
                 }
 
                 if (csvDrugs.Count == 0)
@@ -607,10 +624,12 @@ namespace InventoryManagementSystem.Controllers
 
                 int rowNumber = 1;
                 int updateCount = 0;
+
                 var processedDrugIds = new HashSet<long>();
+
                 var processedDrugNames = new HashSet<string>(
                     StringComparer.OrdinalIgnoreCase
-                 );
+                );
 
                 foreach (var csvDrug in csvDrugs)
                 {
@@ -620,6 +639,7 @@ namespace InventoryManagementSystem.Controllers
 
                     // Validate DrugId
                     long? drugId = null;
+
                     if (!string.IsNullOrWhiteSpace(csvDrug.DrugId))
                     {
                         if (!long.TryParse(csvDrug.DrugId, out long parsedDrugId) || parsedDrugId <= 0)
@@ -649,18 +669,20 @@ namespace InventoryManagementSystem.Controllers
                         {
                             row = rowNumber,
                             messages = new List<string>
-                            {
-                                "Duplicate DrugId found in the CSV file."
-                            }
+                    {
+                        "Duplicate DrugId found in the CSV file."
+                    }
                         });
 
                         continue;
                     }
 
                     Drug? existingDrug = null;
+
                     if (drugId.HasValue)
                     {
-                        existingDrug = await _dbContext.Drugs.FirstOrDefaultAsync(d => d.DrugId == drugId.Value);
+                        existingDrug = await _dbContext.Drugs
+                            .FirstOrDefaultAsync(d => d.DrugId == drugId.Value);
                     }
 
                     int quantity = 0;
@@ -685,7 +707,7 @@ namespace InventoryManagementSystem.Controllers
                         {
                             string drugKey = $"{csvDrug.Name.Trim()}|{csvDrug.Manufacturer.Trim()}";
 
-                            if (!processedDrugNames.Add(drugKey))
+                            if (processedDrugNames.Contains(drugKey))
                             {
                                 messages.Add("Duplicate drug Name and Manufacturer found in the CSV file.");
                             }
@@ -740,12 +762,13 @@ namespace InventoryManagementSystem.Controllers
                         System.Globalization.CultureInfo.InvariantCulture,
                         out decimal price
                     );
+
                     if (!priceIsValid || price <= 0)
                     {
                         messages.Add("Price must be a valid number greater than 0.");
                     }
 
-                    // check validation errors
+                    // Check validation errors
                     if (messages.Count > 0)
                     {
                         errors.Add(new
@@ -757,29 +780,36 @@ namespace InventoryManagementSystem.Controllers
                         continue;
                     }
 
+                    if (existingDrug == null)
+                    {
+                        string drugKey = $"{csvDrug.Name.Trim()}|{csvDrug.Manufacturer.Trim()}";
+                        processedDrugNames.Add(drugKey);
+                    }
+
                     if (existingDrug != null)
                     {
-                        // update price only
+                        // Update price only
                         existingDrug.Price = price;
                         updateCount++;
                     }
                     else
                     {
-                        // add new drug
+                        // Add new drug
                         var newDrug = new Drug
                         {
-                            Name = csvDrug.Name,
-                            Description = csvDrug.Description,
-                            Manufacturer = csvDrug.Manufacturer,
+                            Name = csvDrug.Name.Trim(),
+                            Description = string.IsNullOrWhiteSpace(csvDrug.Description) ? null : csvDrug.Description.Trim(),
+                            Manufacturer = csvDrug.Manufacturer.Trim(),
                             Quantity = quantity,
                             Price = price
                         };
+
                         validDrugs.Add(newDrug);
                     }
                 }
 
-                // add new durgs
-                if(validDrugs.Count > 0)
+                // Add new drugs
+                if (validDrugs.Count > 0)
                 {
                     await _dbContext.Drugs.AddRangeAsync(validDrugs);
                 }
@@ -796,7 +826,6 @@ namespace InventoryManagementSystem.Controllers
                     failedCount = errors.Count,
                     errors
                 });
-
             }
             catch (CsvFormatException ex)
             {
