@@ -128,7 +128,7 @@ function CsvUpload({ onUploadSuccess, onResult }: CsvUploadProps) {
             >
                 <Upload size={18} />
                 {csvLoading === "upsert" ? "Processing..." : "Upsert CSV"}
-            </button>
+            </button> 
         </>
     );
 }
