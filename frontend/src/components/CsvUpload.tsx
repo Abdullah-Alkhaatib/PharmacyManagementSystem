@@ -2,9 +2,9 @@
 import { useRef, useState } from "react";
 import { Upload } from "lucide-react";
 import { toast } from "react-toastify";
-import { importDrugsCsv, upsertDrugsCsv, CsvImportResult, CsvUpsertResult
-} from "../services/drugService";
+import { importDrugsCsv, upsertDrugsCsv } from "../services/drugService";
 import "./CsvUpload.css";
+import { CsvImportResult, CsvUpsertResult } from "../types/drugTypes";
 
 export type CsvResult = {
     operation: string;

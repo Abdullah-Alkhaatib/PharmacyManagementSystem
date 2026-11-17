@@ -25,3 +25,16 @@ export interface WorkOrder {
     status: WorkOrderStatus;
     items: WorkOrderItem[];
 }
+
+
+export interface WorkOrderFilter {
+    workOrderId?: number;
+    patientId?: number;
+    patientName?: string;
+    status?: WorkOrderStatus;
+    fromDate?: string;
+    toDate?: string;
+    minTotalPrice?: number;
+    maxTotalPrice?: number;
+    drugId?: number;
+}

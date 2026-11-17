@@ -5,8 +5,9 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
 import { getWorkOrders } from "../services/workOrderService";
-import { getDrugs, Drug } from "../services/drugService";
+import { getDrugs } from "../services/drugService";
 import { WorkOrder } from "../types/workOrderTypes";
+import { Drug } from "../types/drugTypes";
 
 function Navbar() {
     const [workOrders, setWorkOrders] = useState<WorkOrder[]>([]);

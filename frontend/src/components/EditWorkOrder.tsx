@@ -7,8 +7,8 @@ import { toast } from "react-toastify";
 import { updateWorkOrder } from "../services/workOrderService";
 
 import { getDrugs } from "../services/drugService";
-import type { Drug } from "../services/drugService";
 import { WorkOrder } from "../types/workOrderTypes";
+import { Drug } from "../types/drugTypes";
 
 interface EditWorkOrderProps {
     workOrder: WorkOrder;
@@ -239,11 +239,6 @@ function EditWorkOrder({
                         const selectedDrug = drugs.find(
                             (drug) => drug.drugId === Number(item.drugId)
                         );
-
-                        const availableQuantity = selectedDrug
-                            ? selectedDrug.quantity +
-                            getOriginalQuantity(selectedDrug.drugId)
-                            : 0;
 
                         return (
                             <div className="edit-order-item-row" key={item.id}>

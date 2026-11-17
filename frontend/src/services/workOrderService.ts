@@ -1,4 +1,4 @@
-import { CreateWorkOrderRequest, WorkOrder, WorkOrderStatus } from "../types/workOrderTypes";
+import { CreateWorkOrderRequest, WorkOrder, WorkOrderStatus, WorkOrderFilter } from "../types/workOrderTypes";
 import workOrderApi from "./workOrderApi";
 
 // Get all work orders
@@ -42,4 +42,16 @@ export const deleteWorkOrder = async (id: number): Promise<void> => {
 // Update work order status
 export const updateWorkOrderStatus = async (id: number, status: WorkOrderStatus): Promise<void> => {
     await workOrderApi.patch(`/WorkOrder/${id}/status`, { status });
+};
+
+
+// Filter work orders
+export const filterWorkOrders = async (
+    filters: WorkOrderFilter
+): Promise<WorkOrder[]> => {
+    const response = await workOrderApi.get<WorkOrder[]>("/WorkOrder/filter", {
+        params: filters
+    });
+
+    return response.data;
 };

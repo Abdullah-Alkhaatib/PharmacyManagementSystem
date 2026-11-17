@@ -1,10 +1,11 @@
 import "./Dashboard.css";
 import { Pill, ClipboardList, AlertTriangle, DollarSign } from "lucide-react";
 import { useEffect, useState } from "react";
-import { getDrugs, Drug } from "../services/drugService";
+import { getDrugs } from "../services/drugService";
 import { getWorkOrders } from "../services/workOrderService";
 import { Link } from "react-router-dom";
 import { WorkOrder } from "../types/workOrderTypes";
+import { Drug } from "../types/drugTypes";
 
 function Dashboard() {
     const [drugs, setDrugs] = useState<Drug[]>([]);

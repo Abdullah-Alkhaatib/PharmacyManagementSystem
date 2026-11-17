@@ -1,38 +1,5 @@
+import { CsvImportResult, CsvUpsertResult, Drug, DrugFilter } from "../types/drugTypes";
 import api from "./drugApi";
-
-export interface Drug {
-    drugId: number;
-    name: string;
-    description: string;
-    manufacturer: string;
-    quantity: number;
-    price: number;
-}
-
-// interface csv import
-export interface CsvImportResult {
-    message: string;
-    totalRows: number;
-    importedCount: number;
-    failedCount: number;
-    errors: {
-        row: number;
-        messages: string[];
-    }[];
-}
-
-// import csv upsert
-export interface CsvUpsertResult {
-    message: string;
-    totalRows: number;
-    insertedCount: number;
-    updatedCount: number;
-    failedCount: number;
-    errors: {
-        row: number;
-        messages: string[];
-    }[];
-}
 
 // Get all drugs
 export const getDrugs = async (): Promise<Drug[]> => {
@@ -83,3 +50,13 @@ export const upsertDrugsCsv = async (file: File): Promise<CsvUpsertResult> => {
 
     return response.data;
 }
+
+
+// Filter drugs
+export const filterDrugs = async (filters: DrugFilter): Promise<Drug[]> => {
+    const response = await api.get<Drug[]>("/Drugs/filter", {
+        params: filters
+    });
+
+    return response.data;
+};

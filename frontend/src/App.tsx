@@ -8,6 +8,8 @@ import WorkOrders from "./pages/WorkOrders";
 import CreateWorkOrder from "./pages/CreateWorkOrder";
 import { ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
+import DrugFilter from "./pages/DrugFilter";
+import WorkOrderFilter from "./pages/WorkOrderFilter";
 
 import "./App.css";
 
@@ -35,6 +37,8 @@ function App() {
                 path="/work-orders/create"
                 element={<CreateWorkOrder />}
               />
+              <Route path="/drug-filter" element={<DrugFilter />} />
+              <Route path="/work-order-filter" element={<WorkOrderFilter />} />
             </Routes>
           </main>
         </div>

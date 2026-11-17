@@ -4,8 +4,8 @@ import { Plus, Trash2 } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
 import { getDrugs } from "../services/drugService";
-import type { Drug } from "../services/drugService";
 import { createWorkOrder } from "../services/workOrderService";
+import { Drug } from "../types/drugTypes";
 
 interface OrderItem {
     id: number;

@@ -3,7 +3,7 @@ import "./AddDrug.css";
 import { useState } from "react";
 import { X } from "lucide-react";
 import { addDrug } from "../services/drugService";
-import type { Drug } from "../services/drugService";
+import { Drug } from "../types/drugTypes";
 
 interface AddDrugProps {
     onClose: () => void;

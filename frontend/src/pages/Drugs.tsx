@@ -1,12 +1,13 @@
 import "./Drugs.css";
 import { useEffect, useState } from "react";
 import { Plus, Search, Pill } from "lucide-react";
-import { getDrugs, Drug } from "../services/drugService";
+import { getDrugs } from "../services/drugService";
 import AddDrug from "../components/AddDrug";
 import ViewDrug from "../components/ViewDrug";
 import EditDrug from "../components/EditDrug";
 import DeleteDrug from "../components/DeleteDrug";
 import CsvUpload, { CsvResult } from "../components/CsvUpload";
+import { Drug } from "../types/drugTypes";
 
 function Drugs() {
     const [drugs, setDrugs] = useState<Drug[]>([]);

@@ -2,7 +2,7 @@ import "./AddDrug.css";
 import { useState } from "react";
 import { X } from "lucide-react";
 import { updateDrug } from "../services/drugService";
-import type { Drug } from "../services/drugService";
+import { Drug } from "../types/drugTypes";
 
 interface EditDrugProps {
     drug: Drug;

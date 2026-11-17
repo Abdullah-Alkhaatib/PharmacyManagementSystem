@@ -1,0 +1,178 @@
+.drug-filter-page {
+    display: flex;
+    flex-direction: column;
+    gap: 25px;
+}
+
+.drug-filter-header h2 {
+    font-size: 25px;
+    margin: 0 0 7px;
+    color: #1e293b;
+}
+
+.drug-filter-header p {
+    color: #64748b;
+    font-size: 14px;
+    margin: 0;
+}
+
+.drug-filter-card,
+.drug-filter-results {
+    background: white;
+    padding: 24px;
+    border-radius: 12px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+}
+
+.filter-card-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: #2563eb;
+    margin-bottom: 22px;
+}
+
+.filter-card-title h3,
+.results-header h3 {
+    color: #1e293b;
+    font-size: 17px;
+    margin: 0;
+}
+
+.drug-filter-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 20px;
+}
+
+.filter-field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.filter-field label {
+    font-size: 13px;
+    font-weight: 600;
+    color: #475569;
+}
+
+.filter-field input {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 11px 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 7px;
+    outline: none;
+    font-size: 13px;
+    transition: 0.2s;
+}
+
+.filter-field input:focus {
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+}
+
+.drug-filter-actions {
+    display: flex;
+    gap: 12px;
+    margin-top: 25px;
+}
+
+.search-filter-btn,
+.clear-filter-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 11px 20px;
+    border: none;
+    border-radius: 7px;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 600;
+    transition: 0.2s;
+}
+
+.search-filter-btn {
+    background: #2563eb;
+    color: white;
+}
+
+.search-filter-btn:hover {
+    background: #1d4ed8;
+}
+
+.clear-filter-btn {
+    background: #e2e8f0;
+    color: #334155;
+}
+
+.clear-filter-btn:hover {
+    background: #cbd5e1;
+}
+
+.search-filter-btn:disabled,
+.clear-filter-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.results-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 20px;
+}
+
+.results-header span {
+    color: #64748b;
+    font-size: 13px;
+}
+
+.filter-message {
+    text-align: center;
+    color: #94a3b8;
+    padding: 25px 0;
+    font-size: 14px;
+}
+
+.filter-table-container {
+    overflow-x: auto;
+}
+
+.drug-filter-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+}
+
+.drug-filter-table th {
+    background: #f1f5f9;
+    color: #475569;
+    font-size: 13px;
+    padding: 14px;
+}
+
+.drug-filter-table td {
+    padding: 14px;
+    border-bottom: 1px solid #e2e8f0;
+    color: #334155;
+    font-size: 13px;
+}
+
+@media (max-width: 1100px) {
+    .drug-filter-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 600px) {
+    .drug-filter-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .drug-filter-actions {
+        flex-direction: column;
+    }
+}

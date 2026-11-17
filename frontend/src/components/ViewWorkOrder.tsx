@@ -1,8 +1,9 @@
 import "./ViewWorkOrder.css";
 import { X, ClipboardList } from "lucide-react";
 import { useEffect, useState } from "react";
-import { getDrugs, Drug } from "../services/drugService";
+import { getDrugs } from "../services/drugService";
 import { WorkOrder } from "../types/workOrderTypes";
+import { Drug } from "../types/drugTypes";
 
 interface ViewWorkOrderProps {
     workOrder: WorkOrder;

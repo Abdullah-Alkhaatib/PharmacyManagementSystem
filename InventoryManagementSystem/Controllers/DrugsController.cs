@@ -840,5 +840,73 @@ namespace InventoryManagementSystem.Controllers
                 return StatusCode(500, "An unexpected error occurred.");
             }
         }
+
+        [HttpGet("filter")]
+        public async Task<ActionResult<IEnumerable<DrugResponseDto>>> FilterDrugs([FromQuery] DrugFilterDto filter)
+        {
+            try
+            {
+                var query = _dbContext.Drugs.AsQueryable();
+
+                if (filter.DrugId.HasValue)
+                {
+                    query = query.Where(d => d.DrugId == filter.DrugId.Value);
+                }
+
+                if (!string.IsNullOrWhiteSpace(filter.Name))
+                {
+                    query = query.Where(d => d.Name.Contains(filter.Name));
+                }
+
+                if (!string.IsNullOrWhiteSpace(filter.Description))
+                {
+                    query = query.Where(d => d.Description != null && d.Description.Contains(filter.Description));
+                }
+
+                if (!string.IsNullOrWhiteSpace(filter.Manufacturer))
+                {
+                    query = query.Where(d => d.Manufacturer.Contains(filter.Manufacturer));
+                }
+
+                if (filter.MinQuantity.HasValue)
+                {
+                    query = query.Where(d => d.Quantity >= filter.MinQuantity.Value);
+                }
+
+                if (filter.MaxQuantity.HasValue)
+                {
+                    query = query.Where(d => d.Quantity <= filter.MaxQuantity.Value);
+                }
+
+                if (filter.MinPrice.HasValue)
+                {
+                    query = query.Where(d => d.Price >= filter.MinPrice.Value);
+                }
+
+                if (filter.MaxPrice.HasValue)
+                {
+                    query = query.Where(d => d.Price <= filter.MaxPrice.Value);
+                }
+
+                var drugs = await query
+                    .OrderBy(d => d.DrugId)
+                    .Select(d => new DrugResponseDto
+                    {
+                        DrugId = d.DrugId,
+                        Name = d.Name,
+                        Description = d.Description,
+                        Manufacturer = d.Manufacturer,
+                        Quantity = d.Quantity,
+                        Price = d.Price
+                    }).ToListAsync();
+
+                return Ok(drugs);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error while filtering drugs.");
+                return StatusCode(500, "An unexpected error occurred.");
+            }
+        }
     }
 }

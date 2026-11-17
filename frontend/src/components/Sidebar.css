@@ -75,3 +75,40 @@
 .sidebar-footer small {
     color: #94a3b8;
 }
+
+
+
+/* Filters Toggle */
+.filters-toggle {
+    width: 100%;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    font-family: inherit;
+    text-align: left;
+}
+
+.filters-toggle span {
+    flex: 1;
+}
+
+.filters-arrow {
+    transition: transform 0.2s ease;
+}
+
+.filters-arrow.open {
+    transform: rotate(180deg);
+}
+
+/* Filters Submenu */
+.filters-submenu {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    padding-left: 18px;
+}
+
+.filters-submenu .sidebar-link {
+    padding: 11px 12px;
+    font-size: 13px;
+}

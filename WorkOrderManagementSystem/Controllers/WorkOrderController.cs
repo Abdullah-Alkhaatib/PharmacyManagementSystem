@@ -785,5 +785,75 @@ namespace WorkOrderManagementSystem.Controllers
                 workOrder.Status
             });
         }
+
+        [HttpGet("filter")]
+        public async Task<ActionResult<IEnumerable<GetWorkOrderDto>>> FilterWorkOrders(
+    [FromQuery] WorkOrderFilterDto filter)
+        {
+            try
+            {
+                var query = _dbContext.WorkOrders
+                    .Include(w => w.Items)
+                    .AsQueryable();
+
+                if (filter.WorkOrderId.HasValue)
+                    query = query.Where(w => w.WorkOrderId == filter.WorkOrderId.Value);
+
+                if (filter.PatientId.HasValue)
+                    query = query.Where(w => w.PatientId == filter.PatientId.Value);
+
+                if (!string.IsNullOrWhiteSpace(filter.PatientName))
+                    query = query.Where(w => w.PatientName.Contains(filter.PatientName));
+
+                if (!string.IsNullOrWhiteSpace(filter.Status))
+                    query = query.Where(w => w.Status == filter.Status);
+
+                if (filter.FromDate.HasValue)
+                    query = query.Where(w => w.CreatedAt >= filter.FromDate.Value);
+
+                if (filter.ToDate.HasValue)
+                {
+                    var endDate = filter.ToDate.Value.Date.AddDays(1);
+                    query = query.Where(w => w.CreatedAt < endDate);
+                }
+
+                if (filter.MinTotalPrice.HasValue)
+                    query = query.Where(w => w.TotalPrice >= filter.MinTotalPrice.Value);
+
+                if (filter.MaxTotalPrice.HasValue)
+                    query = query.Where(w => w.TotalPrice <= filter.MaxTotalPrice.Value);
+
+                if (filter.DrugId.HasValue)
+                    query = query.Where(w =>
+                        w.Items.Any(i => i.DrugId == filter.DrugId.Value));
+
+                var workOrders = await query
+                    .OrderByDescending(w => w.CreatedAt)
+                    .Select(w => new GetWorkOrderDto
+                    {
+                        WorkOrderId = w.WorkOrderId,
+                        PatientId = w.PatientId,
+                        PatientName = w.PatientName,
+                        TotalPrice = w.TotalPrice,
+                        CreatedAt = w.CreatedAt,
+                        Status = w.Status,
+                        Items = w.Items.Select(i => new GetWorkOrderItemDto
+                        {
+                            Id = i.Id,
+                            DrugId = i.DrugId,
+                            Quantity = i.Quantity,
+                            UnitPrice = i.UnitPrice
+                        }).ToList()
+                    })
+                    .ToListAsync();
+
+                return Ok(workOrders);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error while filtering work orders.");
+                return StatusCode(500, "An unexpected error occurred.");
+            }
+        }
     }
 }
