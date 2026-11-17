@@ -1,11 +1,9 @@
-﻿using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using WorkOrderManagementSystem.Dtos.WorkOrder;
 using WorkOrderManagementSystem.Dtos.WorkOrderItem;
 using WorkOrderManagementSystem.Dtos.Inventory;
 using WorkOrderManagementSystem.Model;
-using System.Net.Http.Json;
 
 namespace WorkOrderManagementSystem.Controllers
 {
@@ -34,6 +32,7 @@ namespace WorkOrderManagementSystem.Controllers
                 PatientId = w.PatientId,
                 PatientName = w.PatientName,
                 TotalPrice = w.TotalPrice,
+                Status = w.Status,
                 CreatedAt = w.CreatedAt,
                 Items = w.Items.Select(i => new GetWorkOrderItemDto
                 {
@@ -58,6 +57,7 @@ namespace WorkOrderManagementSystem.Controllers
                     PatientId = w.PatientId,
                     PatientName = w.PatientName,
                     TotalPrice = w.TotalPrice,
+                    Status = w.Status,
                     CreatedAt = w.CreatedAt,
                     Items = w.Items.Select(i => new GetWorkOrderItemDto
                     {
@@ -229,6 +229,7 @@ namespace WorkOrderManagementSystem.Controllers
                     PatientId = workOrder.PatientId,
                     PatientName = workOrder.PatientName,
                     TotalPrice = workOrder.TotalPrice,
+                    Status = workOrder.Status,
                     CreatedAt = workOrder.CreatedAt,
                     Items = workOrder.Items.Select(i => new GetWorkOrderItemDto
                     {
@@ -249,6 +250,41 @@ namespace WorkOrderManagementSystem.Controllers
             if(workOrder == null)
             {
                 return NotFound("Work order not found");
+            }
+
+            // Prevent editing completed or cancelled work orders
+            if (workOrder.Status == "Cancelled" ||
+                workOrder.Status == "Delivered" ||
+                workOrder.Status == "Received")
+            {
+                return BadRequest("Cannot edit a cancelled, delivered or received work order.");
+            }
+
+            // Validate work order data
+            if (updateWorkOrderDto.Items == null ||
+                !updateWorkOrderDto.Items.Any())
+            {
+                return BadRequest("Work order must contain at least one item.");
+            }
+
+            if (updateWorkOrderDto.Items.Any(i => i.Quantity <= 0))
+            {
+                return BadRequest("Quantity must be greater than zero.");
+            }
+
+            if (updateWorkOrderDto.Items.Any(i => i.DrugId <= 0))
+            {
+                return BadRequest("Invalid Drug ID.");
+            }
+
+            if (updateWorkOrderDto.PatientId <= 0)
+            {
+                return BadRequest("Invalid Patient ID.");
+            }
+
+            if (string.IsNullOrWhiteSpace(updateWorkOrderDto.PatientName))
+            {
+                return BadRequest("Patient name is required.");
             }
 
             if (updateWorkOrderDto.Items
@@ -499,6 +535,7 @@ namespace WorkOrderManagementSystem.Controllers
                 PatientId = workOrder.PatientId,
                 PatientName = workOrder.PatientName,
                 TotalPrice = workOrder.TotalPrice,
+                Status = workOrder.Status,
                 CreatedAt = workOrder.CreatedAt,
                 Items = workOrder.Items.Select(i => new GetWorkOrderItemDto
                 {
@@ -519,6 +556,11 @@ namespace WorkOrderManagementSystem.Controllers
             if(workOrder == null)
             {
                 return NotFound("Work order not found");
+            }
+
+            if (workOrder.Status == "Cancelled")
+            {
+                return BadRequest("Cannot delete a cancelled work order because its stock was already restored.");
             }
 
             var client = _httpClientFactory.CreateClient("InventoryApi");
@@ -612,6 +654,136 @@ namespace WorkOrderManagementSystem.Controllers
 
                 return StatusCode(500, "An error occurred while deleting the work order.");
             }
+        }
+
+        [HttpPatch("{id:long}/status")]
+        public async Task<IActionResult> UpdateWorkOrderStatus(long id, [FromBody] UpdateWorkOrderStatusDto updateStatusDto)
+        {
+            var workOrder = await _dbContext.WorkOrders.Include(w => w.Items).FirstOrDefaultAsync(w => w.WorkOrderId == id);
+            if (workOrder == null)
+            {
+                return NotFound("Work order not found");
+            }
+
+            var allowedStatuses = new[]
+            {
+                "New",
+                "OnWay",
+                "Delivered",
+                "Received",
+                "Cancelled"
+            };
+
+            if (!allowedStatuses.Contains(updateStatusDto.Status))
+            {
+                return BadRequest("Invalid status");
+            }
+
+            if(workOrder.Status == "Cancelled")
+            {
+                return BadRequest("Work order is already cancelled");
+            }
+
+            if (updateStatusDto.Status == "Cancelled" && (workOrder.Status == "Delivered" || workOrder.Status == "Received"))
+            {
+                return BadRequest("Cannot cancel a delivered or received work order.");
+            }
+
+            if (updateStatusDto.Status == "Cancelled")
+            {
+                var client = _httpClientFactory.CreateClient("InventoryApi");
+
+                var restoredItems = new List<WorkOrderItem>();
+
+                foreach (var item in workOrder.Items)
+                {
+                    try
+                    {
+                        var response = await client.PatchAsJsonAsync(
+                            $"api/Drugs/{item.DrugId}/increase-stock",
+                            new { Quantity = item.Quantity });
+                        
+                        if (!response.IsSuccessStatusCode)
+                        {
+                            foreach (var restoredItem in restoredItems)
+                            {
+                                await client.PatchAsJsonAsync(
+                                    $"api/Drugs/{restoredItem.DrugId}/decrease-stock",
+                                    new { Quantity = restoredItem.Quantity });
+                            }
+                            
+                            return StatusCode(502,
+                                $"Failed to restore stock for drug ID {item.DrugId}.");
+                        }
+                        
+                        restoredItems.Add(item);
+                    }
+                    catch (Exception ex)
+                    {
+                        _logger.LogError(ex,
+                            "Error restoring stock for Drug ID {DrugId}",
+                            item.DrugId);
+
+                        foreach (var restoredItem in restoredItems)
+                        {
+                            try
+                            {
+                                await client.PatchAsJsonAsync(
+                                    $"api/Drugs/{restoredItem.DrugId}/decrease-stock",
+                                    new { Quantity = restoredItem.Quantity });
+                            }
+                            catch (Exception rollbackException)
+                            {
+                                _logger.LogError(rollbackException,
+                                    "Error rolling back stock for Drug ID {DrugId}",
+                                    restoredItem.DrugId);
+                            }
+                        }
+
+                        return StatusCode(502, "Could not restore inventory stock.");
+                    }
+                }
+            }
+
+            workOrder.Status = updateStatusDto.Status;
+
+            try
+            {
+                await _dbContext.SaveChangesAsync();
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error updating work order status");
+
+                if (updateStatusDto.Status == "Cancelled")
+                {
+                    var client = _httpClientFactory.CreateClient("InventoryApi");
+
+                    foreach (var item in workOrder.Items)
+                    {
+                        try
+                        {
+                            await client.PatchAsJsonAsync(
+                                $"api/Drugs/{item.DrugId}/decrease-stock",
+                                new { Quantity = item.Quantity });
+                        }
+                        catch (Exception rollbackException)
+                        {
+                            _logger.LogError(rollbackException,
+                                "Error rolling back stock for Drug ID {DrugId}",
+                                item.DrugId);
+                        }
+                    }
+                }
+
+                return StatusCode(500, "Failed to update work order status.");
+            }
+
+            return Ok(new
+            {
+                workOrder.WorkOrderId,
+                workOrder.Status
+            });
         }
     }
 }

@@ -4,11 +4,11 @@ import { useEffect, useState } from "react";
 import { X, ClipboardList, Plus, Trash2 } from "lucide-react";
 import { toast } from "react-toastify";
 
-import type { WorkOrder } from "../services/workOrderService";
 import { updateWorkOrder } from "../services/workOrderService";
 
 import { getDrugs } from "../services/drugService";
 import type { Drug } from "../services/drugService";
+import { WorkOrder } from "../types/workOrderTypes";
 
 interface EditWorkOrderProps {
     workOrder: WorkOrder;

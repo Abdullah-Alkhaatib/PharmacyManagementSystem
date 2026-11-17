@@ -1,37 +1,11 @@
+import { CreateWorkOrderRequest, WorkOrder, WorkOrderStatus } from "../types/workOrderTypes";
 import workOrderApi from "./workOrderApi";
-
-export interface WorkOrderItem {
-    id: number;
-    drugId: number;
-    quantity: number;
-    unitPrice: number;
-}
-
-export interface WorkOrder {
-    workOrderId: number;
-    patientId: number;
-    patientName: string;
-    totalPrice: number;
-    createdAt: string;
-    items: WorkOrderItem[];
-}
 
 // Get all work orders
 export const getWorkOrders = async (): Promise<WorkOrder[]> => {
     const response = await workOrderApi.get<WorkOrder[]>("/WorkOrder");
     return response.data;
 };
-
-
-
-export interface CreateWorkOrderRequest {
-    patientId: number;
-    patientName: string;
-    items: {
-        drugId: number;
-        quantity: number;
-    }[];
-}
 
 // Create a new work order
 export const createWorkOrder = async (
@@ -63,4 +37,9 @@ export const updateWorkOrder = async (
 // Delete a work order
 export const deleteWorkOrder = async (id: number): Promise<void> => {
     await workOrderApi.delete(`/WorkOrder/${id}`);
+};
+
+// Update work order status
+export const updateWorkOrderStatus = async (id: number, status: WorkOrderStatus): Promise<void> => {
+    await workOrderApi.patch(`/WorkOrder/${id}/status`, { status });
 };

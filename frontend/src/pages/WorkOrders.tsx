@@ -1,13 +1,12 @@
 import "./WorkOrders.css";
 import { Plus, Search, Pencil, Trash2 } from "lucide-react";
-import { Link } from "react-router-dom";
 import { useNavigate } from "react-router-dom";
 import { useEffect, useState } from "react";
-import { getWorkOrders, WorkOrder } from "../services/workOrderService";
+import { getWorkOrders, deleteWorkOrder, updateWorkOrderStatus } from "../services/workOrderService";
 import ViewWorkOrder from "../components/ViewWorkOrder";
 import EditWorkOrder from "../components/EditWorkOrder";
-import { deleteWorkOrder } from "../services/workOrderService";
 import { toast } from "react-toastify";
+import { WorkOrder, WorkOrderStatus } from "../types/workOrderTypes";
 
 function WorkOrders() {
 
@@ -65,6 +64,28 @@ function WorkOrders() {
         }
     };
 
+    const handleStatusChange = async (
+        id: number,
+        status: WorkOrderStatus
+    ) => {
+        try {
+            await updateWorkOrderStatus(id, status);
+
+            setWorkOrders((currentOrders) =>
+                currentOrders.map((order) =>
+                    order.workOrderId === id
+                        ? { ...order, status }
+                        : order
+                )
+            );
+
+            toast.success("Work order status updated successfully!");
+        } catch (error) {
+            console.error("Failed to update work order status:", error);
+            toast.error("Failed to update work order status.");
+        }
+    };
+
     return (
         <div className="work-orders-page">
             <div className="page-header">
@@ -103,6 +124,7 @@ function WorkOrders() {
                             <th>Patient Name</th>
                             <th>Created At</th>
                             <th>Total Price</th>
+                            <th>Status</th>
                             <th>Actions</th>
                         </tr>
                     </thead>
@@ -110,19 +132,19 @@ function WorkOrders() {
                     <tbody>
                         {loading ? (
                             <tr>
-                                <td colSpan={6}>Loading work orders...</td>
+                                <td colSpan={7}>Loading work orders...</td>
                             </tr>
                         ) : error ? (
                             <tr>
-                                <td colSpan={6}>{error}</td>
+                                <td colSpan={7}>{error}</td>
                             </tr>
                         ) : workOrders.length === 0 ? (
                             <tr>
-                                <td colSpan={6}>No work orders found.</td>
+                                <td colSpan={7}>No work orders found.</td>
                             </tr>
                         ) : filteredWorkOrders.length === 0 ? (
                             <tr>
-                                <td colSpan={6}>No matching work orders found.</td>
+                                <td colSpan={7}>No matching work orders found.</td>
                             </tr>
                         ) : (
                             filteredWorkOrders.map((order) => (
@@ -135,6 +157,29 @@ function WorkOrders() {
                                     </td>
                                     <td>${order.totalPrice.toFixed(2)}</td>
                                     <td>
+                                        <select
+                                            className={`status-select status-${order.status.toLowerCase()}`}
+                                            value={order.status}
+                                            onChange={(e) =>
+                                                handleStatusChange(
+                                                    order.workOrderId,
+                                                    e.target.value as WorkOrderStatus
+                                                )
+                                            }
+                                            disabled={
+                                                order.status === "Cancelled" ||
+                                                order.status === "Delivered" ||
+                                                order.status === "Received"
+                                            }
+                                        >
+                                            <option value="New">New</option>
+                                            <option value="OnWay">On Way</option>
+                                            <option value="Delivered">Delivered</option>
+                                            <option value="Received">Received</option>
+                                            <option value="Cancelled">Cancelled</option>
+                                        </select>
+                                    </td>
+                                    <td>
                                         <div className="order-actions">
                                             <button
                                                 className="order-view-btn"
@@ -143,21 +188,25 @@ function WorkOrders() {
                                                 View
                                             </button>
 
-                                            <button
-                                                className="order-edit-btn"
-                                                onClick={() => setEditingWorkOrder(order)}
-                                            >
-                                                <Pencil size={14} />
-                                                Edit
-                                            </button>
+                                            {!["Cancelled", "Delivered", "Received"].includes(order.status) && (
+                                                <button
+                                                    className="order-edit-btn"
+                                                    onClick={() => setEditingWorkOrder(order)}
+                                                >
+                                                    <Pencil size={14} />
+                                                    Edit
+                                                </button>
+                                            )}
 
-                                            <button
-                                                className="order-delete-btn"
-                                                onClick={() => handleDelete(order.workOrderId)}
-                                            >
-                                                <Trash2 size={14} />
-                                                Delete
-                                            </button>
+                                            {order.status !== "Cancelled" && (
+                                                <button
+                                                    className="order-delete-btn"
+                                                    onClick={() => handleDelete(order.workOrderId)}
+                                                >
+                                                    <Trash2 size={14} />
+                                                    Delete
+                                                </button>
+                                            )}
                                         </div>
                                     </td>
                                 </tr>

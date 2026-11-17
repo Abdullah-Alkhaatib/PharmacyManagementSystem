@@ -15,6 +15,8 @@ namespace WorkOrderManagementSystem.Model
 
         public decimal TotalPrice { get; set; }
 
+        public string Status { get; set; } = "New";
+
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 
         public ICollection<WorkOrderItem> Items { get; set; } = new List<WorkOrderItem>();

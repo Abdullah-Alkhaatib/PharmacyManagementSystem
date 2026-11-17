@@ -1,8 +1,8 @@
 import "./ViewWorkOrder.css";
 import { X, ClipboardList } from "lucide-react";
-import type { WorkOrder } from "../services/workOrderService";
 import { useEffect, useState } from "react";
 import { getDrugs, Drug } from "../services/drugService";
+import { WorkOrder } from "../types/workOrderTypes";
 
 interface ViewWorkOrderProps {
     workOrder: WorkOrder;
@@ -66,6 +66,13 @@ function ViewWorkOrder({ workOrder, onClose }: ViewWorkOrderProps) {
                     <div className="detail-item">
                         <span>Total Price</span>
                         <strong>${workOrder.totalPrice.toFixed(2)}</strong>
+                    </div>
+
+                    <div className="detail-item">
+                        <span>Status</span>
+                        <strong className={`status-badge status-${workOrder.status.toLowerCase()}`}>
+                            {workOrder.status === "OnWay" ? "On Way" : workOrder.status}
+                        </strong>
                     </div>
                 </div>
 

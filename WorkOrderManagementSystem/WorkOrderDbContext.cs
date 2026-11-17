@@ -22,6 +22,11 @@ namespace WorkOrderManagementSystem
                 .Property(w => w.TotalPrice)
                 .HasPrecision(18, 2);
 
+            modelBuilder.Entity<WorkOrder>()
+                .Property(w => w.Status)
+                .HasMaxLength(20)
+                .HasDefaultValue("New");
+
             modelBuilder.Entity<WorkOrderItem>()
                 .Property(i => i.UnitPrice)
                 .HasPrecision(18, 2);

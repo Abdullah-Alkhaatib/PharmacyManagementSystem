@@ -92,3 +92,58 @@
 .order-delete-btn:hover {
     background: #fecaca;
 }
+
+
+.status-badge {
+    display: inline-block;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    text-align: center;
+}
+
+/* New */
+.status-new {
+    background-color: #dbeafe;
+    color: #1d4ed8;
+}
+
+/* On Way */
+.status-onway {
+    background-color: #fef3c7;
+    color: #b45309;
+}
+
+/* Delivered */
+.status-delivered {
+    background-color: #dcfce7;
+    color: #15803d;
+}
+
+/* Received */
+.status-received {
+    background-color: #ede9fe;
+    color: #6d28d9;
+}
+
+/* Cancelled */
+.status-cancelled {
+    background-color: #fee2e2;
+    color: #dc2626;
+}
+
+.status-select {
+    padding: 6px 10px;
+    border: none;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    outline: none;
+}
+
+.status-select:disabled {
+    cursor: not-allowed;
+    opacity: 0.8;
+}

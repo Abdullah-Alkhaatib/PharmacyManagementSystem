@@ -12,6 +12,8 @@ namespace WorkOrderManagementSystem.Dtos.WorkOrder
         
         public decimal TotalPrice { get; set; }
 
+        public string Status { get; set; } = "New";
+
         public DateTime CreatedAt { get; set; }
 
         public List<GetWorkOrderItemDto> Items { get; set; } = new List<GetWorkOrderItemDto>();
