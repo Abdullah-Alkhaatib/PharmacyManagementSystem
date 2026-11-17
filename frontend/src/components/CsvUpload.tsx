@@ -132,5 +132,4 @@ function CsvUpload({ onUploadSuccess, onResult }: CsvUploadProps) {
         </>
     );
 }
-
 export default CsvUpload;
