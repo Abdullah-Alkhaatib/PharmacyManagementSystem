@@ -1,5 +1,6 @@
 
 import "./EditWorkOrder.css";
+import { createPortal } from "react-dom";
 import { useEffect, useState } from "react";
 import { X, ClipboardList, Plus, Trash2 } from "lucide-react";
 import { toast } from "react-toastify";
@@ -177,7 +178,7 @@ function EditWorkOrder({
         }
     };
 
-    return (
+    return createPortal(
         <div className="edit-order-overlay">
             <div className="edit-order-modal">
 
@@ -358,7 +359,8 @@ function EditWorkOrder({
 
                 </div>
             </div>
-        </div>
+        </div>,
+        document.body
     );
 }
 

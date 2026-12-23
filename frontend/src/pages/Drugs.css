@@ -1,30 +1,85 @@
+@keyframes modernFadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(20px) scale(0.98);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+.drugs-page {
+    animation: modernFadeIn 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    background-color: #0f172a;
+    color: #f8fafc;
+    min-height: 100vh;
+    padding: 30px 40px;
+    background: radial-gradient(circle at top right, rgba(59, 130, 246, 0.05), transparent 40%);
+}
+
+.page-header h1 {
+    font-size: 34px;
+    font-weight: 900;
+    background: linear-gradient(135deg, #ffffff 0%, #94a3b8 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    letter-spacing: -1px;
+    margin-bottom: 10px;
+}
+
+.page-header p {
+    color: #94a3b8;
+    font-size: 16px;
+    font-weight: 500;
+}
+
+.page-header-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
 .add-drug-btn {
     margin-top: 10px;
     display: flex;
     align-items: center;
     gap: 8px;
-    background-color: #2563eb;
+    background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
     color: white;
+    text-decoration: none;
+    padding: 12px 20px;
+    border-radius: 12px;
+    font-size: 14px;
+    font-weight: 600;
     border: none;
-    padding: 11px 16px;
-    border-radius: 8px;
     cursor: pointer;
+    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
+    transition: all 0.3s ease;
+}
+
+.add-drug-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(37, 99, 235, 0.35);
 }
 
 .drugs-toolbar {
-    margin-bottom: 20px;
+    margin-bottom: 24px;
 }
 
 .drugs-search {
     display: flex;
     align-items: center;
-    gap: 10px;
-    background-color: white;
-    border: 1px solid #e2e8f0;
-    padding: 12px 15px;
-    border-radius: 8px;
-    max-width: 350px;
-    color: #64748b;
+    gap: 12px;
+    background: rgba(30, 41, 59, 0.7);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    padding: 12px 18px;
+    border-radius: 14px;
+    max-width: 400px;
+    color: #94a3b8;
+    backdrop-filter: blur(10px);
 }
 
 .drugs-search input {
@@ -32,57 +87,93 @@
     outline: none;
     width: 100%;
     background: transparent;
+    color: #f8fafc;
+    font-size: 14px;
 }
 
 .drugs-table-container {
-    background-color: white;
-    border: 1px solid #e2e8f0;
-    border-radius: 12px;
-    padding: 20px;
+    background: rgba(30, 41, 59, 0.7);
+    backdrop-filter: blur(20px);
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    border-radius: 20px;
+    padding: 24px;
     overflow-x: auto;
+    box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.4);
+}
+
+.drugs-table-container table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    text-align: left;
+}
+
+.drugs-table-container th,
+.drugs-table-container td {
+    padding: 16px 20px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    font-size: 14px;
+}
+
+.drugs-table-container th {
+    color: #cbd5e1;
+    font-weight: 800;
+    background-color: rgba(15, 23, 42, 0.8);
+    text-transform: uppercase;
+    font-size: 11px;
+    letter-spacing: 1px;
+}
+
+.drugs-table-container tr:hover td {
+    background-color: rgba(255, 255, 255, 0.04);
 }
 
 .drug-name {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 12px;
     font-weight: 600;
+    color: #f8fafc;
 }
 
 .drug-icon {
-    width: 34px;
-    height: 34px;
+    width: 36px;
+    height: 36px;
+    background: rgba(59, 130, 246, 0.15);
+    color: #3b82f6;
+    border-radius: 10px;
     display: flex;
     align-items: center;
     justify-content: center;
-    background-color: #dbeafe;
-    color: #2563eb;
-    border-radius: 8px;
 }
-
-.action-btn {
-    background-color: #eff6ff;
-    color: #2563eb;
-    border: none;
-    padding: 7px 13px;
-    border-radius: 6px;
-    cursor: pointer;
-}
-
-
-.delete-btn {
-    color: #dc2626;
-    background-color: #fee2e2;
-    border: 1px solid #fecaca;
-}
-
-.delete-btn:hover {
-    background-color: #fecaca;
-}
-
 
 .drug-actions {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 8px;
+}
+
+.action-btn {
+    padding: 8px 14px;
+    border-radius: 8px;
+    border: none;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    background: rgba(59, 130, 246, 0.15);
+    color: #60a5fa;
+    transition: all 0.2s ease;
+}
+
+.action-btn:hover {
+    background: rgba(59, 130, 246, 0.25);
+}
+
+.delete-btn {
+    background: rgba(239, 68, 68, 0.15);
+    color: #f87171;
+}
+
+.delete-btn:hover {
+    background: rgba(239, 68, 68, 0.25);
 }

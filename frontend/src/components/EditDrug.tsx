@@ -1,5 +1,6 @@
 import "./AddDrug.css";
 import { useState } from "react";
+import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 import { updateDrug } from "../services/drugService";
 import { Drug } from "../types/drugTypes";
@@ -51,7 +52,7 @@ function EditDrug({ drug, onClose, onDrugUpdated }: EditDrugProps) {
         }
     };
 
-    return (
+    return createPortal(
         <div className="add-drug-overlay">
             <div className="add-drug-modal">
                 <div className="modal-header">
@@ -128,7 +129,8 @@ function EditDrug({ drug, onClose, onDrugUpdated }: EditDrugProps) {
                     </div>
                 </form>
             </div>
-        </div>
+        </div>,
+        document.body
     );
 }
 

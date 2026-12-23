@@ -1,5 +1,6 @@
 import { Drug } from "../types/drugTypes";
 import "./ViewDrug.css";
+import { createPortal } from "react-dom";
 import { X, Pill } from "lucide-react";
 
 interface ViewDrugProps {
@@ -8,7 +9,7 @@ interface ViewDrugProps {
 }
 
 function ViewDrug({ drug, onClose }: ViewDrugProps) {
-    return (
+    return createPortal(
         <div className="view-drug-overlay">
             <div className="view-drug-modal">
                 <div className="view-drug-header">
@@ -61,7 +62,8 @@ function ViewDrug({ drug, onClose }: ViewDrugProps) {
                     </button>
                 </div>
             </div>
-        </div>
+        </div>,
+        document.body
     );
 }
 

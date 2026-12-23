@@ -324,7 +324,7 @@ function WorkOrderFilter() {
 
                                                     return (
                                                         <div key={item.id}>
-                                                            {drug ? drug.name : `Drug #${item.drugId}`} = {item.quantity}
+                                                            {drug ? drug.name : `Drug ${item.drugId}`} = {item.quantity}
                                                         </div>
                                                     );
                                                 })}

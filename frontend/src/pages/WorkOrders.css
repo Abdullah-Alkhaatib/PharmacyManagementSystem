@@ -1,30 +1,80 @@
+@keyframes modernFadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(20px) scale(0.98);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+.work-orders-page {
+    animation: modernFadeIn 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    background-color: #0f172a;
+    color: #f8fafc;
+    min-height: 100vh;
+    padding: 30px 40px;
+    background: radial-gradient(circle at top right, rgba(59, 130, 246, 0.05), transparent 40%);
+}
+
+.page-header {
+    margin-bottom: 30px;
+}
+
+.page-header h1 {
+    font-size: 34px;
+    font-weight: 900;
+    background: linear-gradient(135deg, #ffffff 0%, #94a3b8 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    letter-spacing: -1px;
+    margin-bottom: 10px;
+}
+
+.page-header p {
+    color: #94a3b8;
+    font-size: 16px;
+    font-weight: 500;
+}
+
 .add-drug-btn {
     margin-top: 10px;
     display: flex;
     align-items: center;
     gap: 8px;
-    background-color: #2563eb;
+    background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
     color: white;
     text-decoration: none;
-    padding: 11px 16px;
-    border-radius: 8px;
+    padding: 12px 20px;
+    border-radius: 12px;
     font-size: 14px;
+    font-weight: 600;
+    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
+    transition: all 0.3s ease;
+}
+
+.add-drug-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(37, 99, 235, 0.35);
 }
 
 .orders-toolbar {
-    margin-bottom: 20px;
+    margin-bottom: 24px;
 }
 
 .orders-search {
     display: flex;
     align-items: center;
-    gap: 10px;
-    background-color: white;
-    border: 1px solid #e2e8f0;
-    padding: 12px 15px;
-    border-radius: 8px;
-    max-width: 350px;
-    color: #64748b;
+    gap: 12px;
+    background: rgba(30, 41, 59, 0.7);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    padding: 12px 18px;
+    border-radius: 14px;
+    max-width: 400px;
+    color: #94a3b8;
+    backdrop-filter: blur(10px);
 }
 
 .orders-search input {
@@ -32,26 +82,62 @@
     outline: none;
     width: 100%;
     background: transparent;
+    color: #f8fafc;
+    font-size: 14px;
 }
 
 .orders-table-container {
-    background-color: white;
-    border: 1px solid #e2e8f0;
-    border-radius: 12px;
-    padding: 20px;
+    background: rgba(30, 41, 59, 0.7);
+    backdrop-filter: blur(20px);
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    border-radius: 20px;
+    padding: 24px;
     overflow-x: auto;
+    box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.4);
+}
+
+.orders-table-container table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    text-align: left;
+}
+
+.orders-table-container th,
+.orders-table-container td {
+    padding: 16px 20px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    font-size: 14px;
+}
+
+.orders-table-container th {
+    background-color: rgba(15, 23, 42, 0.8);
+    color: #cbd5e1;
+    font-weight: 800;
+    text-transform: uppercase;
+    font-size: 11px;
+    letter-spacing: 1px;
+}
+
+.orders-table-container tr:hover td {
+    background-color: rgba(255, 255, 255, 0.04);
 }
 
 .order-view-btn {
-    background-color: #eff6ff;
-    color: #2563eb;
+    background: rgba(59, 130, 246, 0.15);
+    color: #60a5fa;
     border: none;
-    padding: 7px 13px;
-    border-radius: 6px;
+    padding: 8px 14px;
+    border-radius: 8px;
     cursor: pointer;
+    font-weight: 600;
+    transition: all 0.2s ease;
 }
 
-/* Additional styles for the edit button */
+.order-view-btn:hover {
+    background: rgba(59, 130, 246, 0.25);
+}
+
 .order-actions {
     display: flex;
     align-items: center;
@@ -62,37 +148,39 @@
     display: flex;
     align-items: center;
     gap: 5px;
-    padding: 7px 12px;
+    padding: 8px 14px;
     border: none;
-    border-radius: 6px;
-    background: #eff6ff;
-    color: #2563eb;
+    border-radius: 8px;
+    background: rgba(59, 130, 246, 0.15);
+    color: #60a5fa;
     cursor: pointer;
     font-size: 13px;
+    font-weight: 600;
+    transition: all 0.2s ease;
 }
 
 .order-edit-btn:hover {
-    background: #dbeafe;
+    background: rgba(59, 130, 246, 0.25);
 }
 
-/* Additional styles for the delete button */
 .order-delete-btn {
     display: flex;
     align-items: center;
     gap: 5px;
-    padding: 7px 12px;
+    padding: 8px 14px;
     border: none;
-    border-radius: 6px;
-    background: #fee2e2;
-    color: #dc2626;
+    border-radius: 8px;
+    background: rgba(239, 68, 68, 0.15);
+    color: #f87171;
     cursor: pointer;
     font-size: 13px;
+    font-weight: 600;
+    transition: all 0.2s ease;
 }
 
 .order-delete-btn:hover {
-    background: #fecaca;
+    background: rgba(239, 68, 68, 0.25);
 }
-
 
 .status-badge {
     display: inline-block;
@@ -103,47 +191,32 @@
     text-align: center;
 }
 
-/* New */
 .status-new {
-    background-color: #dbeafe;
-    color: #1d4ed8;
+    background-color: rgba(37, 99, 235, 0.15);
+    color: #60a5fa;
+    border: 1px solid rgba(37, 99, 235, 0.3);
 }
 
-/* On Way */
 .status-onway {
-    background-color: #fef3c7;
-    color: #b45309;
+    background-color: rgba(245, 158, 11, 0.15);
+    color: #fbbf24;
+    border: 1px solid rgba(245, 158, 11, 0.3);
 }
 
-/* Delivered */
 .status-delivered {
-    background-color: #dcfce7;
-    color: #15803d;
+    background-color: rgba(34, 197, 94, 0.15);
+    color: #4ade80;
+    border: 1px solid rgba(34, 197, 94, 0.3);
 }
 
-/* Received */
 .status-received {
-    background-color: #ede9fe;
-    color: #6d28d9;
+    background-color: rgba(168, 85, 247, 0.15);
+    color: #c084fc;
+    border: 1px solid rgba(168, 85, 247, 0.3);
 }
 
-/* Cancelled */
 .status-cancelled {
-    background-color: #fee2e2;
-    color: #dc2626;
-}
-
-.status-select {
-    padding: 6px 10px;
-    border: none;
-    border-radius: 20px;
-    font-size: 12px;
-    font-weight: 600;
-    cursor: pointer;
-    outline: none;
-}
-
-.status-select:disabled {
-    cursor: not-allowed;
-    opacity: 0.8;
+    background-color: rgba(239, 68, 68, 0.15);
+    color: #f87171;
+    border: 1px solid rgba(239, 68, 68, 0.3);
 }

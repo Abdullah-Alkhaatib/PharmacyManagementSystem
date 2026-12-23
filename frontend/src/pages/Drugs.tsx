@@ -153,30 +153,32 @@ function Drugs() {
                                     <td>{drug.manufacturer}</td>
                                     <td>{drug.quantity}</td>
                                     <td>${drug.price.toFixed(2)}</td>
-                                    <td className="drug-actions">
-                                        <button
-                                            className="action-btn"
-                                            onClick={() => setSelectedDrug(drug)}
-                                        >
-                                            View
-                                        </button>
+                                    <td>
+                                        <div className="drug-actions">
+                                            <button
+                                                className="action-btn"
+                                                onClick={() => setSelectedDrug(drug)}
+                                            >
+                                                View
+                                            </button>
 
-                                        <button
-                                            className="action-btn"
-                                            onClick={() => setEditingDrug(drug)}
-                                        >
-                                            Edit
-                                        </button>
+                                            <button
+                                                className="action-btn"
+                                                onClick={() => setEditingDrug(drug)}
+                                            >
+                                                Edit
+                                            </button>
 
-                                        <DeleteDrug
-                                            drugId={drug.drugId}
-                                            drugName={drug.name}
-                                            onDrugDeleted={(deletedId) => {
-                                                setDrugs((prevDrugs) =>
-                                                    prevDrugs.filter((item) => item.drugId !== deletedId)
-                                                );
-                                            }}
-                                        />
+                                            <DeleteDrug
+                                                drugId={drug.drugId}
+                                                drugName={drug.name}
+                                                onDrugDeleted={(deletedId) => {
+                                                    setDrugs((prevDrugs) =>
+                                                        prevDrugs.filter((item) => item.drugId !== deletedId)
+                                                    );
+                                                }}
+                                            />
+                                        </div>
                                     </td>
                                 </tr>
                             ))

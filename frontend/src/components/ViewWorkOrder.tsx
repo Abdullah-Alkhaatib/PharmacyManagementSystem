@@ -1,4 +1,6 @@
 import "./ViewWorkOrder.css";
+import "./ViewDrug.css";
+import { createPortal } from "react-dom";
 import { X, ClipboardList } from "lucide-react";
 import { useEffect, useState } from "react";
 import { getDrugs } from "../services/drugService";
@@ -27,7 +29,7 @@ function ViewWorkOrder({ workOrder, onClose }: ViewWorkOrderProps) {
         fetchDrugs();
     }, []);
 
-    return (
+    return createPortal(
         <div className="view-drug-overlay">
             <div className="view-work-order-modal">
                 <div className="view-drug-header">
@@ -71,9 +73,11 @@ function ViewWorkOrder({ workOrder, onClose }: ViewWorkOrderProps) {
 
                     <div className="detail-item">
                         <span>Status</span>
-                        <strong className={`status-badge status-${workOrder.status.toLowerCase()}`}>
-                            {workOrder.status === "OnWay" ? "On Way" : workOrder.status}
-                        </strong>
+                        <div>
+                            <span className={`status-badge status-${workOrder.status.toLowerCase()}`}>
+                                {workOrder.status === "OnWay" ? "On Way" : workOrder.status}
+                            </span>
+                        </div>
                     </div>
                 </div>
 
@@ -111,7 +115,8 @@ function ViewWorkOrder({ workOrder, onClose }: ViewWorkOrderProps) {
                     <button onClick={onClose}>Close</button>
                 </div>
             </div>
-        </div>
+        </div>,
+        document.body
     );
 }
 
